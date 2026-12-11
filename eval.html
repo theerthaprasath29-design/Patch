@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — AI Agent &amp; Idea Evaluator</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <style>
+    :root {
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    label { font-size: 0.85rem; font-weight: 600; }
+    select, input, textarea, button { font-family: inherit; font-size: 0.92rem; }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 500;
+    }
+
+    button.primary {
+      font-weight: 600;
+    }
+
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .container {
+      max-width: 920px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .chat-card {
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 64px);
+      min-height: 540px;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chat-header h2 { margin: 0; font-size: 1.12rem; }
+    .meta { font-size: 0.82rem; margin: 2px 0 0; }
+
+    .save-drawer {
+      display: none;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--glass-bg-strong);
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .save-drawer.open {
+      display: flex;
+    }
+
+    .save-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .save-field label {
+      font-size: 0.76rem;
+    }
+
+    .save-field input,
+    .save-field select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      max-width: 92%;
+      overflow-wrap: anywhere;
+    }
+
+    .msg.ai p:first-child { margin-top: 0; }
+    .msg.ai p:last-child { margin-bottom: 0; }
+    .msg.ai h1,
+    .msg.ai h2,
+    .msg.ai h3,
+    .msg.ai h4 {
+      line-height: 1.3;
+      margin: 1.15em 0 0.45em;
+    }
+
+    .msg.ai h1 { font-size: 1.25rem; }
+    .msg.ai h2 { font-size: 1.12rem; }
+    .msg.ai h3,
+    .msg.ai h4 { font-size: 1rem; }
+    .msg.ai h1:first-child,
+    .msg.ai h2:first-child,
+    .msg.ai h3:first-child,
+    .msg.ai h4:first-child { margin-top: 0; }
+    .msg.ai ul,
+    .msg.ai ol { padding-left: 1.4rem; }
+    .msg.ai li + li { margin-top: 0.3rem; }
+    .msg.ai a { color: var(--accent); text-decoration: underline; }
+    .msg.ai code {
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+      background: var(--glass-bg-strong);
+      font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .msg.ai pre {
+      overflow-x: auto;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .msg.ai pre code {
+      padding: 0;
+      background: none;
+      color: inherit;
+    }
+    .msg.ai blockquote {
+      margin-left: 0;
+      padding-left: 12px;
+      border-left: 3px solid var(--glass-border-outer);
+      color: var(--muted);
+    }
+    .msg.ai table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+    }
+    .msg.ai th,
+    .msg.ai td {
+      padding: 6px 9px;
+      border: 1px solid var(--glass-border-outer);
+      text-align: left;
+    }
+    .msg.ai th { background: var(--glass-bg-strong); }
+
+    .quick-prompts {
+      padding: 10px 20px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+
+    .chat-input-bar {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .chat-input-bar textarea {
+      flex: 1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      resize: none;
+      max-height: 130px;
+      min-height: 44px;
+    }
+
+    .rating-strip {
+      padding: 8px 20px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .rating-strip button {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+  </style>
+  <link rel="stylesheet" href="/layout.css?v=15" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=15" allowtransparency="true" title="Patch navigation"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <div class="chat-card">
+          <div class="chat-header">
+            <div>
+              <h2>Patch AI Mentor</h2>
+              <p class="meta" id="chatSubtitle">Evaluate any business idea—local shops, services, events, or apps</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="primary" onclick="toggleSaveDrawer()">+ Save Idea to List</button>
+              <button type="button" onclick="clearChat()">New Chat</button>
+            </div>
+          </div>
+
+          <div id="saveDrawer" class="save-drawer">
+            <div class="save-field" style="flex:2;">
+              <label for="saveIdeaTitle">Business Idea Name</label>
+              <input id="saveIdeaTitle" type="text" placeholder="e.g., Late-Night Mobile Espresso Cart or Dog-Walking Co-op" />
+            </div>
+            <div class="save-field">
+              <label for="saveIdeaCategory">Category</label>
+              <select id="saveIdeaCategory">
+                <option value="Food & Hospitality">Food &amp; Hospitality</option>
+                <option value="Retail & Local Services">Retail &amp; Local Services</option>
+                <option value="Community & Civic">Community &amp; Civic</option>
+                <option value="Outdoors & Recreation">Outdoors &amp; Recreation</option>
+                <option value="Education & Youth">Education &amp; Youth</option>
+                <option value="Transit & Mobility">Transit &amp; Mobility</option>
+                <option value="Tech & Software">Tech &amp; Software</option>
+              </select>
+            </div>
+            <div class="save-field">
+              <label for="saveIdeaCost">Est. Startup Budget</label>
+              <input id="saveIdeaCost" type="text" placeholder="e.g., $200 pop-up / $0 MVP" />
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="confirmSaveBtn" class="primary" onclick="saveChatIdea()">Save</button>
+              <button type="button" onclick="toggleSaveDrawer(false)">Cancel</button>
+            </div>
+          </div>
+
+          <div id="chatMessages" class="chat-messages"></div>
+
+          <div class="quick-prompts">
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('Evaluate my business idea and give me a lean launch plan, startup costs, and pricing model.')">Launch Plan &amp; Costs</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('How do I get my first 10 paying customers in this city?')">Get First 10 Customers</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('What are the biggest risks, permits, or competitors for this business?')">Risks &amp; Competitors</button>
+            <button type="button" class="chip-btn" onclick="sendQuickPrompt('Suggest 3 high-demand local business ideas (any type—service, retail, food, or tech) for this city.')">Brainstorm Local Businesses</button>
+          </div>
+
+          <div class="chat-input-bar">
+            <textarea
+              id="chatInput"
+              rows="1"
+              placeholder="Describe any business idea to evaluate... (Enter to send, Shift+Enter for new line)"
+              onkeydown="handleInputKey(event)"
+            ></textarea>
+            <button id="sendBtn" type="button" class="primary" onclick="sendMessage()">Send</button>
+          </div>
+
+          <div class="rating-strip">
+            <span id="engineStatus">Grounded in local community problems</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span>Rate responses:</span>
+              <button type="button" onclick="rateEvaluation(true)">Helpful (<span id="evalHelpfulCount">0</span>)</button>
+              <button type="button" onclick="rateEvaluation(false)">Not Helpful (<span id="evalNotHelpfulCount">0</span>)</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="/formatting.js?v=3"></script>
+  <script>
+    let state = {
+      locations: [],
+      selected_location: "",
+      saved_idea_ids: [],
+      ratings: {},
+    };
+    let chatHistory = [];
+    let isSending = false;
+    let lastEnteredIdeaText = "";
+
+    function syncSidebar() {
+      const frame = document.getElementById("sidebarFrame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          {
+            type: "patch:stateSynced",
+            count: (state.saved_idea_ids || []).length,
+            locations: state.locations,
+            selected_location: state.selected_location,
+          },
+          "*"
+        );
+      }
+    }
+
+    function extractApiError(data, fallback) {
+      if (!data || !data.detail) return fallback;
+      if (Array.isArray(data.detail)) {
+        return data.detail.map((d) => d.msg || JSON.stringify(d)).join("; ");
+      }
+      if (typeof data.detail === "object") {
+        return JSON.stringify(data.detail);
+      }
+      return String(data.detail);
+    }
+
+    async function loadState(locationOverride = null) {
+      const savedLoc = locationOverride || localStorage.getItem("patch_selected_location");
+      const query = savedLoc ? `?location=${encodeURIComponent(savedLoc)}` : "";
+      const res = await fetch(`/api/state${query}`);
+      state = await res.json();
+      localStorage.setItem("patch_selected_location", state.selected_location);
+
+      document.getElementById("chatSubtitle").textContent =
+        `Evaluating business ideas for ${state.selected_location}`;
+      syncSidebar();
+      updateRatingDisplay();
+    }
+
+    function toggleSaveDrawer(forceState = null) {
+      const drawer = document.getElementById("saveDrawer");
+      const shouldOpen = forceState !== null ? forceState : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", shouldOpen);
+
+      if (shouldOpen) {
+        const titleInput = document.getElementById("saveIdeaTitle");
+        if (!titleInput.value.trim()) {
+          const currentDraft = document.getElementById("chatInput").value.trim();
+          const firstUserMsg = (chatHistory.find((t) => t.role === "user") || {}).content || "";
+          const candidate = currentDraft || lastEnteredIdeaText || firstUserMsg;
+          if (candidate) {
+            titleInput.value = candidate.split("\n")[0].slice(0, 90);
+          }
+        }
+        titleInput.focus();
+      }
+    }
+
+    async function saveChatIdea() {
+      const titleInput = document.getElementById("saveIdeaTitle");
+      const title = titleInput.value.trim();
+      if (!title) {
+        titleInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById("confirmSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const userTurns = chatHistory.filter((t) => t.role === "user").map((t) => t.content);
+      const aiTurns = chatHistory.filter((t) => t.role === "assistant").map((t) => t.content);
+      const summaryText = (
+        userTurns.join(" | ") ||
+        aiTurns[0] ||
+        `Custom business concept evaluated in Patch AI Mentor for ${state.selected_location}.`
+      ).slice(0, 500);
+
+      try {
+        const res = await fetch("/api/ideas/custom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            location: state.selected_location,
+            category: document.getElementById("saveIdeaCategory").value,
+            title,
+            summary: summaryText,
+            estimated_cost: document.getElementById("saveIdeaCost").value.trim() || "Flexible / Custom",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(extractApiError(data, "Could not save idea."));
+        }
+
+        state.saved_idea_ids = data.saved_idea_ids || state.saved_idea_ids;
+        syncSidebar();
+        titleInput.value = "";
+        document.getElementById("saveIdeaCost").value = "";
+        toggleSaveDrawer(false);
+
+        document.getElementById("engineStatus").textContent =
+          `Saved "${title}" to Saved Ideas!`;
+      } catch (err) {
+        document.getElementById("engineStatus").textContent = `Save error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save";
+      }
+    }
+
+    function updateRatingDisplay() {
+      const key = `eval:${state.selected_location}`;
+      const stats = (state.ratings && state.ratings[key]) || { helpful: 0, not_helpful: 0 };
+      document.getElementById("evalHelpfulCount").textContent = stats.helpful || 0;
+      document.getElementById("evalNotHelpfulCount").textContent = stats.not_helpful || 0;
+    }
+
+    function renderChat(showTyping = false) {
+      const box = document.getElementById("chatMessages");
+
+      if (!chatHistory.length && !showTyping) {
+        box.innerHTML = `
+          <div class="msg ai">
+            Hi! I'm <strong>Patch AI</strong>. Pitch any business idea—a neighborhood cafe, mobile service, local event, retail shop, or software product—for <strong>${escapeHtml(state.selected_location)}</strong>, and click <strong>+ Save Idea to List</strong> anytime to bookmark it to your Saved Ideas.
+          </div>
+        `;
+        return;
+      }
+
+      const bubbles = chatHistory.map((turn) => {
+        const isUser = turn.role === "user";
+        const contentHtml =
+          !isUser && typeof renderAssistantText === "function"
+            ? renderAssistantText(turn.content)
+            : escapeHtml(turn.content).replace(/\n/g, "<br/>");
+        return `<div class="msg ${isUser ? "user" : "ai"}">${contentHtml}</div>`;
+      });
+
+      if (showTyping) {
+        bubbles.push(`<div class="msg ai">Thinking...</div>`);
+      }
+
+      box.innerHTML = bubbles.join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleInputKey(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function sendQuickPrompt(text) {
+      const input = document.getElementById("chatInput");
+      input.value = text;
+      sendMessage();
+    }
+
+    async function sendMessage(overrideText = null) {
+      if (isSending) return;
+      const input = document.getElementById("chatInput");
+      const text = (overrideText !== null ? overrideText : input.value).trim();
+      if (!text) return;
+
+      lastEnteredIdeaText = text;
+      isSending = true;
+      const sendBtn = document.getElementById("sendBtn");
+      sendBtn.disabled = true;
+      if (overrideText === null) input.value = "";
+
+      const priorHistory = [...chatHistory];
+      chatHistory.push({ role: "user", content: text });
+      renderChat(true);
+
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            location: state.selected_location,
+            message: text,
+            history: priorHistory.slice(-10),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(extractApiError(data, "Could not reach Patch AI."));
+        }
+
+        chatHistory = data.history || [
+          ...chatHistory,
+          { role: "assistant", content: data.reply },
+        ];
+        if (data.model) {
+          document.getElementById("engineStatus").textContent =
+            `Connected to ${data.engine} (${data.model}) • ${state.selected_location}`;
+        }
+      } catch (err) {
+        chatHistory.push({
+          role: "assistant",
+          content: `Sorry, I ran into an error: ${err.message}`,
+        });
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        renderChat(false);
+        input.focus();
+      }
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      lastEnteredIdeaText = "";
+      document.getElementById("chatInput").value = "";
+      renderChat(false);
+    }
+
+    async function rateEvaluation(helpful) {
+      const res = await fetch("/api/rate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_id: state.selected_location,
+          item_type: "evaluation",
+          helpful,
+        }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        state.ratings[`eval:${state.selected_location}`] = {
+          helpful: updated.helpful,
+          not_helpful: updated.not_helpful,
+        };
+        updateRatingDisplay();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    window.addEventListener("message", async (event) => {
+      if (event.data && event.data.type === "patch:locationChanged") {
+        await loadState(event.data.location);
+        if (!chatHistory.length) renderChat(false);
+      }
+    });
+
+    async function initPage() {
+      const params = new URLSearchParams(window.location.search);
+      const passedLocation = params.get("location");
+      const passedIdea = params.get("idea");
+      const passedSummary = params.get("summary");
+      const passedProblem = params.get("problem");
+      const passedCost = params.get("cost");
+      const shouldAutorun = params.get("autorun") === "1";
+
+      await loadState(passedLocation || null);
+      renderChat(false);
+
+      if (passedIdea) {
+        document.getElementById("saveIdeaTitle").value = passedIdea;
+        const promptLines = [
+          `Evaluate this business idea for ${state.selected_location}: "${passedIdea}"`,
+          passedSummary ? `Plan: ${passedSummary}` : "",
+          passedProblem ? `Target local problem: ${passedProblem}` : "",
+          passedCost ? `Estimated budget: ${passedCost}` : "",
+          "Give me honest feasibility feedback, startup cost breakdown, and how to validate and launch it locally.",
+        ].filter(Boolean);
+
+        window.history.replaceState({}, "", "/eval.html");
+
+        if (shouldAutorun) {
+          await sendMessage(promptLines.join("\n"));
+        } else {
+          document.getElementById("chatInput").value = promptLines.join("\n");
+        }
+      }
+    }
+
+    initPage();
+  </script>
+  <script src="/map-picker.js?v=15"></script>
+</body>
+</html>

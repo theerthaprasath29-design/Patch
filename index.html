@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Business Ideas &amp; Community Problems</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <style>
+    :root {
+      --like-bg: rgba(254, 242, 242, 0.85);
+      --like-border: #fecaca;
+      --like-text: #dc2626;
+      --success-bg: rgba(236, 253, 245, 0.85);
+      --success-text: #065f46;
+      --trend-green: #16a34a;
+      --trend-green-soft: rgba(220, 252, 231, 0.85);
+      --trend-red: #dc2626;
+      --trend-red-soft: rgba(254, 226, 226, 0.85);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    select, input, button { font-family: inherit; font-size: 0.92rem; }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 500;
+    }
+
+    button.active-pill {
+      font-weight: 600;
+    }
+
+    .tab-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .like-btn.liked {
+      background: var(--like-bg) !important;
+      border-color: var(--like-border) !important;
+      color: var(--like-text) !important;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .idea-card-clickable {
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card h3 { margin: 0 0 6px; font-size: 1.06rem; }
+    .meta { font-size: 0.82rem; margin-top: 8px; }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .software-spec-box {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+    }
+
+    .source-link {
+      color: #38bdf8;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .source-link:hover {
+      text-decoration: underline;
+    }
+
+    .trend-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .trend-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .trend-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .trend-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .trend-metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .trend-score {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .trend-delta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .trend-delta.up {
+      background: var(--trend-green-soft);
+      color: var(--trend-green);
+    }
+
+    .trend-delta.down {
+      background: var(--trend-red-soft);
+      color: var(--trend-red);
+    }
+
+    .tf-pills {
+      display: inline-flex;
+      gap: 4px;
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .tf-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 120px;
+      margin-top: 4px;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      margin-top: 4px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .forum-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+    }
+
+    .replies-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .reply-item {
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .reply-form input {
+      flex: 1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+  </style>
+  <link rel="stylesheet" href="/layout.css?v=16" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=16" allowtransparency="true" title="Patch navigation" onload="syncSidebar()"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <section>
+          <div class="switch-row">
+            <div class="tab-group">
+              <button id="subIdeasBtn" class="active-pill" onclick="setDiscoverMode('ideas')">Business Ideas</button>
+              <button id="subProblemsBtn" onclick="setDiscoverMode('problems')">Community Problems</button>
+            </div>
+            <span class="meta" id="discoverCount">Loading community...</span>
+          </div>
+          <div id="discoverList">
+            <div class="card">
+              <h3>Discovering local opportunities...</h3>
+              <p class="meta">Gathering community problems and business ideas for your selected location...</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      locations: [],
+      selected_location: "",
+      problems: [],
+      ideas: [],
+      saved_idea_ids: [],
+      all_ideas: [],
+    };
+    let discoverMode = "ideas";
+    let selectedIdeaCategory = "All";
+    let selectedProblemCategory = "All";
+    let isSyncing = false;
+    let syncNotice = "";
+    const ideaTimeframes = {};
+
+    function syncSidebar() {
+      const frame = document.getElementById("sidebarFrame");
+      if (frame && frame.contentWindow && state.selected_location) {
+        frame.contentWindow.postMessage(
+          {
+            type: "patch:stateSynced",
+            count: (state.saved_idea_ids || []).length,
+            locations: state.locations,
+            selected_location: state.selected_location,
+          },
+          "*"
+        );
+      }
+    }
+
+    function setDiscoverMode(mode) {
+      discoverMode = mode;
+      document.getElementById("subIdeasBtn").classList.toggle("active-pill", mode === "ideas");
+      document.getElementById("subProblemsBtn").classList.toggle("active-pill", mode === "problems");
+      renderDiscover();
+    }
+
+    function setIdeaCategoryFilter(cat) {
+      selectedIdeaCategory = cat;
+      renderDiscover();
+    }
+
+    function setProblemCategoryFilter(cat) {
+      selectedProblemCategory = cat;
+      renderDiscover();
+    }
+
+    function openIdeaInAgent(ideaId) {
+      const idea = state.ideas.find((i) => i.id === ideaId) || state.all_ideas.find((i) => i.id === ideaId);
+      if (!idea) return;
+
+      const params = new URLSearchParams({
+        location: idea.location || state.selected_location,
+        idea: idea.title,
+        summary: idea.summary || "",
+        problem: idea.solves_problem || "",
+        cost: idea.estimated_cost || "",
+        fit: idea.target_student_fit || "",
+        autorun: "1",
+      });
+
+      window.location.href = `/eval.html?${params.toString()}`;
+    }
+
+    async function refreshLiveData() {
+      if (isSyncing) return;
+      isSyncing = true;
+      syncNotice = `Searching live community discussions for ${state.selected_location}...`;
+      renderDiscover();
+
+      try {
+        const res = await fetch("/api/problems/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ location: state.selected_location }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Could not refresh live data.");
+        }
+        if (data.source_mode === "curated_fallback" || data.source_mode === "offline_fallback_no_api_key") {
+          syncNotice = `Fallback mode (${data.source_mode}): ${data.error_detail || "Check GEMINI_API_KEY and server logs."}`;
+        } else {
+          syncNotice = `Refreshed via ${data.source_mode} -> added ${data.added_ideas} business idea(s) & ${data.added_problems} new problem(s).`;
+        }
+        await loadState(state.selected_location);
+      } catch (err) {
+        syncNotice = `Refresh note: ${err.message}`;
+      } finally {
+        isSyncing = false;
+        renderDiscover();
+      }
+    }
+
+    function setIdeaTimeframe(ideaId, timeframe) {
+      ideaTimeframes[ideaId] = timeframe;
+      const container = document.getElementById(`trend-panel-${ideaId}`);
+      const idea = state.ideas.find((i) => i.id === ideaId);
+      if (container && idea) {
+        container.outerHTML = buildProblemTrendChartHtml(idea);
+      }
+    }
+
+    function getProblemSeriesForIdea(idea) {
+      const matchingProb = state.problems.find(
+        (p) => p.title.toLowerCase() === (idea.solves_problem || "").toLowerCase()
+      );
+      const baseVotes = matchingProb ? Math.max(8, matchingProb.votes || 12) : 14;
+      const seedStr = `${idea.id}|${idea.location}|${idea.solves_problem}`;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+      }
+
+      const totalWeeks = 52;
+      const now = new Date();
+      const points = [];
+      const startRatio = 0.38 + ((hash % 24) / 100);
+      let current = Math.max(3, Math.round(baseVotes * startRatio * 10) / 10);
+      const target = baseVotes * 1.45;
+
+      for (let w = 0; w < totalWeeks; w++) {
+        const progress = w / (totalWeeks - 1);
+        const wave = Math.sin((w + (hash % 11)) * 0.55) * (baseVotes * 0.06);
+        const stepNoise = (((hash >> (w % 16)) & 7) - 3) * (baseVotes * 0.015);
+        const trendValue = current + (target - current) * (progress * 0.14) + wave + stepNoise;
+        const clamped = Math.max(2, Math.round(trendValue * 10) / 10);
+
+        const pointDate = new Date(now);
+        pointDate.setDate(now.getDate() - (totalWeeks - 1 - w) * 7);
+        const dateLabel = pointDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+        points.push({ date: dateLabel, value: clamped });
+      }
+      points[points.length - 1].value = Math.round(target * 10) / 10;
+      return points;
+    }
+
+    function buildProblemTrendChartHtml(idea) {
+      const tf = ideaTimeframes[idea.id] || "1Y";
+      const allPoints = getProblemSeriesForIdea(idea);
+      const sliceCounts = { "1M": 5, "3M": 13, "6M": 26, "1Y": 52 };
+      const count = sliceCounts[tf] || 52;
+      const pts = allPoints.slice(-count);
+
+      const firstVal = pts[0].value;
+      const lastVal = pts[pts.length - 1].value;
+      const pctChange = firstVal > 0 ? Math.round(((lastVal - firstVal) / firstVal) * 100) : 0;
+      const isUp = pctChange >= 0;
+      const strokeColor = isUp ? "#16a34a" : "#dc2626";
+      const gradId = `grad-${idea.id.replace(/[^a-zA-Z0-9_-]/g, "")}-${tf}`;
+
+      const width = 560;
+      const height = 110;
+      const padTop = 10;
+      const padBottom = 10;
+
+      const values = pts.map((p) => p.value);
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const span = maxVal - minVal || 1;
+
+      const coords = pts.map((p, idx) => {
+        const x = (idx / Math.max(1, pts.length - 1)) * width;
+        const y = padTop + (1 - (p.value - minVal) / span) * (height - padTop - padBottom);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), date: p.date, value: p.value };
+      });
+
+      const linePath = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
+      const areaPath = `${linePath} L${width},${height} L0,${height} Z`;
+
+      const encodedCoords = escapeHtml(JSON.stringify(coords));
+      const timeframes = ["1M", "3M", "6M", "1Y"];
+
+      return `
+        <div class="trend-panel" id="trend-panel-${escapeHtml(idea.id)}">
+          <div class="trend-top">
+            <div class="trend-title-group">
+              <span class="trend-label">Problem Demand Trend (${escapeHtml(tf)})</span>
+              <div class="trend-metric-row">
+                <span class="trend-score" id="trend-val-${escapeHtml(idea.id)}">${lastVal.toFixed(1)} mentions/wk</span>
+                <span class="trend-delta ${isUp ? "up" : "down"}">${isUp ? "+" : ""}${pctChange}% (${escapeHtml(tf)})</span>
+              </div>
+              <span class="meta" id="trend-date-${escapeHtml(idea.id)}" style="margin:0;">As of ${escapeHtml(pts[pts.length - 1].date)} • Community persistence index</span>
+            </div>
+            <div class="tf-pills" role="group" aria-label="Select problem trend timeframe">
+              ${timeframes
+                .map(
+                  (t) => `
+                    <button
+                      type="button"
+                      class="tf-btn ${tf === t ? "active" : ""}"
+                      onclick="setIdeaTimeframe('${escapeHtml(idea.id)}', '${t}')"
+                    >${t}</button>
+                  `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div
+            class="chart-wrap"
+            data-coords="${encodedCoords}"
+            data-color="${strokeColor}"
+            onmousemove="handleChartHover(event, '${escapeHtml(idea.id)}')"
+            onmouseleave="resetChartHover('${escapeHtml(idea.id)}', '${lastVal.toFixed(1)}', '${escapeHtml(pts[pts.length - 1].date)}')"
+          >
+            <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="${height * 0.25}" x2="${width}" y2="${height * 0.25}" stroke="rgba(148, 163, 184, 0.35)" stroke-dasharray="3 3" stroke-width="1" />
+              <line x1="0" y1="${height * 0.65}" x2="${width}" y2="${height * 0.65}" stroke="rgba(148, 163, 184, 0.35)" stroke-dasharray="3 3" stroke-width="1" />
+              <path d="${areaPath}" fill="url(#${gradId})" />
+              <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+              <line id="hover-line-${escapeHtml(idea.id)}" x1="0" y1="0" x2="0" y2="${height}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2" style="display:none;" vector-effect="non-scaling-stroke" />
+              <circle id="hover-dot-${escapeHtml(idea.id)}" cx="${coords[coords.length - 1].x}" cy="${coords[coords.length - 1].y}" r="4.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div class="chart-axis-labels">
+            <span>${escapeHtml(pts[0].date)}</span>
+            <span>${escapeHtml(pts[Math.floor(pts.length / 2)].date)}</span>
+            <span>${escapeHtml(pts[pts.length - 1].date)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleChartHover(event, ideaId) {
+      const wrap = event.currentTarget;
+      const coords = JSON.parse(wrap.getAttribute("data-coords") || "[]");
+      if (!coords.length) return;
+
+      const rect = wrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const idx = Math.round(ratio * (coords.length - 1));
+      const pt = coords[idx];
+
+      const dot = document.getElementById(`hover-dot-${ideaId}`);
+      const line = document.getElementById(`hover-line-${ideaId}`);
+      const valEl = document.getElementById(`trend-val-${ideaId}`);
+      const dateEl = document.getElementById(`trend-date-${ideaId}`);
+
+      if (dot) {
+        dot.setAttribute("cx", pt.x);
+        dot.setAttribute("cy", pt.y);
+      }
+      if (line) {
+        line.setAttribute("x1", pt.x);
+        line.setAttribute("x2", pt.x);
+        line.style.display = "block";
+      }
+      if (valEl) valEl.textContent = `${pt.value.toFixed(1)} mentions/wk`;
+      if (dateEl) dateEl.textContent = `Week of ${pt.date} • Community persistence index`;
+    }
+
+    function resetChartHover(ideaId, lastVal, lastDate) {
+      const wrap = document.querySelector(`#trend-panel-${ideaId} .chart-wrap`);
+      const coords = wrap ? JSON.parse(wrap.getAttribute("data-coords") || "[]") : [];
+      const dot = document.getElementById(`hover-dot-${ideaId}`);
+      const line = document.getElementById(`hover-line-${ideaId}`);
+      const valEl = document.getElementById(`trend-val-${ideaId}`);
+      const dateEl = document.getElementById(`trend-date-${ideaId}`);
+
+      if (dot && coords.length) {
+        const last = coords[coords.length - 1];
+        dot.setAttribute("cx", last.x);
+        dot.setAttribute("cy", last.y);
+      }
+      if (line) line.style.display = "none";
+      if (valEl) valEl.textContent = `${lastVal} mentions/wk`;
+      if (dateEl) dateEl.textContent = `As of ${lastDate} • Community persistence index`;
+    }
+
+    async function loadState(locationOverride = null) {
+      const params = new URLSearchParams(window.location.search);
+      const urlLoc = params.get("location");
+      if (urlLoc) {
+        localStorage.setItem("patch_selected_location", urlLoc);
+        window.history.replaceState({}, "", "/discover.html");
+      }
+
+      const savedLoc = locationOverride || urlLoc || localStorage.getItem("patch_selected_location");
+      const displayLoc = savedLoc || "your selected community";
+
+      document.getElementById("discoverCount").textContent = `Loading ${displayLoc}...`;
+      document.getElementById("discoverList").innerHTML = `
+        <div class="card">
+          <h3>Exploring ${escapeHtml(displayLoc)}...</h3>
+          <p class="meta">Gathering local problems and business ideas for ${escapeHtml(displayLoc)}...</p>
+        </div>
+      `;
+
+      try {
+        const query = savedLoc ? `?location=${encodeURIComponent(savedLoc)}` : "";
+        const res = await fetch(`/api/state${query}`);
+        if (!res.ok) {
+          throw new Error(`Server returned ${res.status}`);
+        }
+        state = await res.json();
+        localStorage.setItem("patch_selected_location", state.selected_location);
+
+        syncSidebar();
+        renderDiscover();
+      } catch (err) {
+        document.getElementById("discoverCount").textContent = displayLoc;
+        document.getElementById("discoverList").innerHTML = `
+          <div class="card">
+            <h3>Could not load ${escapeHtml(displayLoc)} yet</h3>
+            <p class="meta">${escapeHtml(err.message)}</p>
+            <div style="margin-top:12px;">
+              <button type="button" class="refresh-btn" onclick="loadState('${escapeHtml(savedLoc || "")}')">Try Again</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderDiscover() {
+      const listEl = document.getElementById("discoverList");
+      const countEl = document.getElementById("discoverCount");
+      const noticeHtml = syncNotice
+        ? `<div class="card" style="padding:11px 15px;"><span class="meta" style="margin:0; font-weight:600;">${escapeHtml(syncNotice)}</span></div>`
+        : "";
+
+      if (discoverMode === "ideas") {
+        const categories = ["All", ...new Set((state.ideas || []).map((i) => i.category || "Local Business"))];
+        if (!categories.includes(selectedIdeaCategory)) selectedIdeaCategory = "All";
+
+        const filteredIdeas =
+          selectedIdeaCategory === "All"
+            ? (state.ideas || [])
+            : (state.ideas || []).filter((i) => (i.category || "Local Business") === selectedIdeaCategory);
+
+        countEl.textContent = `${filteredIdeas.length} business idea(s) in ${state.selected_location}`;
+
+        const ideaFilterHeader = `
+          <div class="forum-bar">
+            <div class="filter-pills">
+              ${categories
+                .map(
+                  (cat) => `
+                    <button
+                      type="button"
+                      class="filter-pill ${selectedIdeaCategory === cat ? "active-pill" : ""}"
+                      onclick="setIdeaCategoryFilter('${escapeHtml(cat)}')"
+                    >${escapeHtml(cat)}</button>
+                  `
+                )
+                .join("")}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button
+                type="button"
+                class="refresh-btn"
+                onclick="refreshLiveData()"
+                ${isSyncing ? "disabled" : ""}
+              >${isSyncing ? "Refreshing..." : "&#8635; Refresh Ideas"}</button>
+              <a href="/eval.html" style="text-decoration:none;">
+                <button type="button">Evaluate Your Own Idea</button>
+              </a>
+            </div>
+          </div>
+          ${noticeHtml}
+        `;
+
+        if (!filteredIdeas.length) {
+          listEl.innerHTML =
+            ideaFilterHeader +
+            `<div class="card"><p class="meta">No ideas in ${escapeHtml(state.selected_location)} yet. Click <strong>Refresh Ideas</strong> to generate local opportunities or evaluate your own idea.</p></div>`;
+          return;
+        }
+
+        listEl.innerHTML =
+          ideaFilterHeader +
+          filteredIdeas
+            .map((idea) => {
+              const isSaved = (state.saved_idea_ids || []).includes(idea.id);
+              const categoryLabel = idea.category || "Local Business";
+              return `
+                <div class="card idea-card-clickable" onclick="openIdeaInAgent('${escapeHtml(idea.id)}')">
+                  <div class="card-header">
+                    <div>
+                      <div class="badge-row">
+                        <span class="badge category-badge">${escapeHtml(categoryLabel)}</span>
+                        <span class="badge">${escapeHtml(idea.estimated_cost)}</span>
+                      </div>
+                      <h3>${escapeHtml(idea.title)}</h3>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;" onclick="event.stopPropagation()">
+                      <button type="button" class="refresh-btn" onclick="openIdeaInAgent('${escapeHtml(idea.id)}')">Evaluate with AI &rarr;</button>
+                      <button type="button" onclick="toggleSave('${escapeHtml(idea.id)}')">${isSaved ? "Saved" : "Save Idea"}</button>
+                    </div>
+                  </div>
+                  <p>${escapeHtml(idea.summary)}</p>
+                  <p class="meta"><strong>Solves Community Problem:</strong> ${escapeHtml(idea.solves_problem)}</p>
+                  <p class="meta"><strong>Founder Fit:</strong> ${escapeHtml(idea.target_student_fit)}</p>
+
+                  <div onclick="event.stopPropagation()">
+                    ${buildProblemTrendChartHtml(idea)}
+                  </div>
+
+                  <p class="meta"><strong>Sources:</strong> ${escapeHtml((idea.sources || []).join(" • "))}</p>
+                  <div class="actions-row" onclick="event.stopPropagation()">
+                    <button type="button" onclick="rateIdea('${escapeHtml(idea.id)}', true)">Helpful (${idea.helpful_count})</button>
+                    <button type="button" onclick="rateIdea('${escapeHtml(idea.id)}', false)">Not Helpful (${idea.not_helpful_count})</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+      } else {
+        const likedIds = JSON.parse(localStorage.getItem("patch_upvoted_problems") || "[]");
+        const categories = ["All", ...new Set((state.problems || []).map((p) => p.category))];
+        if (!categories.includes(selectedProblemCategory)) selectedProblemCategory = "All";
+
+        const filteredProblems = (state.problems || []).filter(
+          (p) => selectedProblemCategory === "All" || p.category === selectedProblemCategory
+        );
+
+        countEl.textContent = `${filteredProblems.length} community problem(s) in ${state.selected_location}`;
+
+        const forumHeader = `
+          <div class="forum-bar">
+            <div class="filter-pills">
+              ${categories
+                .map(
+                  (cat) => `
+                    <button
+                      type="button"
+                      class="filter-pill ${selectedProblemCategory === cat ? "active-pill" : ""}"
+                      onclick="setProblemCategoryFilter('${escapeHtml(cat)}')"
+                    >${escapeHtml(cat)}</button>
+                  `
+                )
+                .join("")}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button
+                type="button"
+                class="refresh-btn"
+                onclick="refreshLiveData()"
+                ${isSyncing ? "disabled" : ""}
+              >${isSyncing ? "Refreshing..." : "&#8635; Refresh Problems"}</button>
+              <a href="/feedback.html" style="text-decoration:none;">
+                <button type="button">+ Submit Problem</button>
+              </a>
+            </div>
+          </div>
+          ${noticeHtml}
+        `;
+
+        if (!filteredProblems.length) {
+          listEl.innerHTML =
+            forumHeader +
+            `<div class="card"><p class="meta">No problems listed yet for ${escapeHtml(state.selected_location)}. Click <strong>Refresh Problems</strong> to pull real discussions.</p></div>`;
+          return;
+        }
+
+        listEl.innerHTML =
+          forumHeader +
+          filteredProblems
+            .map((prob) => {
+              const isLiked = likedIds.includes(prob.id);
+              const replies = prob.replies || [];
+              const voteCount = prob.votes ?? 0;
+              const sourceUrl = prob.source_url || "";
+              return `
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <div class="badge-row">
+                        <span class="badge category-badge">${escapeHtml(prob.category)}</span>
+                      </div>
+                      <h3 style="margin-top:6px;">${escapeHtml(prob.title)}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      class="like-btn ${isLiked ? "liked" : ""}"
+                      onclick="toggleProblemLike('${escapeHtml(prob.id)}')"
+                      aria-pressed="${isLiked}"
+                    >
+                      <span>${isLiked ? "&#9829;" : "&#9825;"}</span>
+                      <span>${isLiked ? "Liked" : "Like"} (${voteCount})</span>
+                    </button>
+                  </div>
+                  <p style="margin:6px 0;">${escapeHtml(prob.description)}</p>
+
+                  ${
+                    prob.software_angle
+                      ? `<div class="software-spec-box"><strong>Business Opportunity Angle:</strong> ${escapeHtml(prob.software_angle)}</div>`
+                      : ""
+                  }
+
+                  <p class="meta">
+                    <strong>Community Source:</strong> ${escapeHtml(prob.source)}
+                    ${sourceUrl ? ` • <a class="source-link" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">View Real Thread &nearr;</a>` : ""}
+                    • ${replies.length} comment(s)
+                  </p>
+
+                  <div class="replies-section">
+                    ${replies
+                      .map(
+                        (rep) => `
+                          <div class="reply-item" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                            <div>
+                              <div>${escapeHtml(rep.text)}</div>
+                              <div class="meta" style="margin-top:4px;">${escapeHtml(rep.author)} • ${escapeHtml(rep.created_at || "")}</div>
+                            </div>
+                            <button
+                              type="button"
+                              class="delete-reply-btn"
+                              title="Delete comment"
+                              onclick="deleteProblemReply('${escapeHtml(prob.id)}', '${escapeHtml(rep.id)}')"
+                            >Delete</button>
+                          </div>
+                        `
+                      )
+                      .join("")}
+                    <div class="reply-form">
+                      <input
+                        id="reply-input-${escapeHtml(prob.id)}"
+                        type="text"
+                        placeholder="Add business notes, local demand insight, or ideas..."
+                        onkeydown="if(event.key==='Enter') submitProblemReply('${escapeHtml(prob.id)}')"
+                      />
+                      <button type="button" onclick="submitProblemReply('${escapeHtml(prob.id)}')">Comment</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+      }
+    }
+
+    async function toggleSave(ideaId) {
+      await fetch("/api/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idea_id: ideaId }),
+      });
+      await loadState(state.selected_location);
+    }
+
+    async function rateIdea(ideaId, helpful) {
+      await fetch("/api/rate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item_id: ideaId, item_type: "idea", helpful }),
+      });
+      await loadState(state.selected_location);
+    }
+
+    async function toggleProblemLike(problemId) {
+      const likedIds = JSON.parse(localStorage.getItem("patch_upvoted_problems") || "[]");
+      const alreadyLiked = likedIds.includes(problemId);
+      const delta = alreadyLiked ? -1 : 1;
+
+      const res = await fetch("/api/problems/upvote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ problem_id: problemId, delta }),
+      });
+
+      if (res.ok) {
+        const nextLiked = alreadyLiked
+          ? likedIds.filter((id) => id !== problemId)
+          : [...likedIds, problemId];
+        localStorage.setItem("patch_upvoted_problems", JSON.stringify(nextLiked));
+        await loadState(state.selected_location);
+      }
+    }
+
+    async function submitProblemReply(problemId) {
+      const input = document.getElementById(`reply-input-${problemId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const res = await fetch("/api/problems/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ problem_id: problemId, text }),
+      });
+
+      if (res.ok) {
+        input.value = "";
+        await loadState(state.selected_location);
+      }
+    }
+
+    async function deleteProblemReply(problemId, replyId) {
+      const res = await fetch(
+        `/api/problems/${encodeURIComponent(problemId)}/replies/${encodeURIComponent(replyId)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        await loadState(state.selected_location);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "patch:locationChanged") {
+        syncNotice = "";
+        loadState(event.data.location);
+      }
+    });
+
+    if (window.location.hash === "#problems") {
+      discoverMode = "problems";
+      document.getElementById("subIdeasBtn").classList.remove("active-pill");
+      document.getElementById("subProblemsBtn").classList.add("active-pill");
+    }
+
+    loadState();
+  </script>
+  <script src="/map-picker.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Saved Ideas</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <style>
+    :root {
+      --success-bg: rgba(236, 253, 245, 0.85);
+      --success-text: #065f46;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .saved-item {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .saved-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .saved-item h3 { margin: 0 0 6px; font-size: 1.04rem; }
+    .meta { font-size: 0.82rem; margin-top: 6px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      margin-bottom: 6px;
+    }
+  </style>
+  <link rel="stylesheet" href="/layout.css?v=15" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=15" allowtransparency="true" title="Patch navigation"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0;">Saved Ideas (<span id="savedCount">0</span>)</h2>
+            <a href="/discover.html" style="text-decoration:none;"><button type="button">&larr; Browse More Ideas</button></a>
+          </div>
+          <div id="savedList"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      locations: [],
+      selected_location: "",
+      saved_idea_ids: [],
+      all_ideas: [],
+    };
+
+    function syncSidebar() {
+      const frame = document.getElementById("sidebarFrame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          {
+            type: "patch:stateSynced",
+            count: state.saved_idea_ids.length,
+            locations: state.locations,
+            selected_location: state.selected_location,
+          },
+          "*"
+        );
+      }
+    }
+
+    async function loadState(locationOverride = null) {
+      const savedLoc = locationOverride || localStorage.getItem("patch_selected_location");
+      const query = savedLoc ? `?location=${encodeURIComponent(savedLoc)}` : "";
+      const res = await fetch(`/api/state${query}`);
+      state = await res.json();
+      localStorage.setItem("patch_selected_location", state.selected_location);
+
+      syncSidebar();
+      renderSaved();
+    }
+
+    function openSavedInAgent(ideaId) {
+      const idea = state.all_ideas.find((i) => i.id === ideaId);
+      if (!idea) return;
+
+      const params = new URLSearchParams({
+        location: idea.location || state.selected_location,
+        idea: idea.title,
+        summary: idea.summary || "",
+        problem: idea.solves_problem || "",
+        cost: idea.estimated_cost || "",
+        autorun: "1",
+      });
+      window.location.href = `/eval.html?${params.toString()}`;
+    }
+
+    function renderSaved() {
+      const saved = state.all_ideas.filter((i) => state.saved_idea_ids.includes(i.id));
+      document.getElementById("savedCount").textContent = saved.length;
+      const container = document.getElementById("savedList");
+
+      if (!saved.length) {
+        container.innerHTML = `<p class="meta">No saved ideas yet. Save ideas from <strong>Discover</strong> or click <strong>+ Save Idea to List</strong> inside <strong>Evaluate Idea</strong>.</p>`;
+        return;
+      }
+
+      container.innerHTML = saved
+        .map(
+          (idea) => `
+            <div class="saved-item">
+              <div class="card-header">
+                <div>
+                  <span class="badge category-badge">${escapeHtml(idea.category || "Local Business")}</span>
+                  <span class="badge">${escapeHtml(idea.location)} • ${escapeHtml(idea.estimated_cost)}</span>
+                  <h3>${escapeHtml(idea.title)}</h3>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="refresh-btn" onclick="openSavedInAgent('${escapeHtml(idea.id)}')">Evaluate with AI &rarr;</button>
+                  <button type="button" onclick="removeSaved('${escapeHtml(idea.id)}')">Remove</button>
+                </div>
+              </div>
+              <p style="margin:6px 0;">${escapeHtml(idea.summary)}</p>
+              <p class="meta"><strong>Solves:</strong> ${escapeHtml(idea.solves_problem)}</p>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    async function removeSaved(ideaId) {
+      await fetch("/api/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idea_id: ideaId }),
+      });
+      await loadState(state.selected_location);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "patch:locationChanged") {
+        loadState(event.data.location);
+      }
+    });
+
+    loadState();
+  </script>
+  <script src="/map-picker.js?v=15"></script>
+</body>
+</html>

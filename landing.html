@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Real Local Business Ideas for High School Founders</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <link rel="stylesheet" href="/layout.css?v=15" />
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Decorative Background Graphics */
+    .bg-graphics {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(99, 102, 241, 0.14) 1px, transparent 0);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 85%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 85%);
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(72px);
+      opacity: 0.34;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-1 {
+      width: 420px;
+      height: 420px;
+      top: -90px;
+      left: -80px;
+      background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+    }
+
+    .bg-orb-2 {
+      width: 460px;
+      height: 460px;
+      top: 140px;
+      right: -110px;
+      background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+      animation-delay: -5s;
+    }
+
+    .bg-orb-3 {
+      width: 380px;
+      height: 380px;
+      bottom: 8%;
+      left: 28%;
+      background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 18px) scale(1.06); }
+    }
+
+    .landing-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 28px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border-outer);
+    }
+
+    .landing-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-logo-svg {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link-plain {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 9px;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+
+    .nav-link-plain:hover {
+      color: var(--text);
+      background: var(--glass-bg-strong);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-weight: 600;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .main-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 28px 64px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.1rem, 4.2vw, 3.15rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .hero-highlight {
+      background: linear-gradient(120deg, var(--accent) 0%, #0ea5e9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      margin: 0 0 22px;
+      font-size: 1.03rem;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .hero-cta-row a {
+      text-decoration: none;
+    }
+
+    /* Mini Visual Badge Strip under Hero CTA */
+    .hero-mini-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hero-mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-mini-pill svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .launcher-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+      overflow: hidden;
+    }
+
+    /* Decorative Radar SVG in top-right of Snapshot Card */
+    .card-corner-graphic {
+      position: absolute;
+      top: -24px;
+      right: -24px;
+      width: 130px;
+      height: 130px;
+      opacity: 0.16;
+      pointer-events: none;
+      color: var(--accent);
+    }
+
+    .launcher-head {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .launcher-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    }
+
+    .globe-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .city-chips {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .city-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border-outer);
+      color: var(--text);
+    }
+
+    .city-chip.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .preview-feed {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+      max-height: 245px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .preview-item {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .preview-item-text h4 {
+      margin: 0 0 3px;
+      font-size: 0.9rem;
+    }
+
+    .preview-item-text p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .preview-sparkline {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .spark-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #10b981;
+    }
+
+    /* Visual Workflow Illustration Banner */
+    .visual-story-card {
+      border-radius: 22px;
+      padding: 26px 28px;
+      margin-bottom: 36px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .visual-story-copy h3 {
+      margin: 0 0 8px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .visual-story-copy p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .pipeline-graphic {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    .stat-box {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    .section-header {
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+
+    .feature-card {
+      padding: 24px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature-art {
+      width: 100%;
+      height: 108px;
+      border-radius: 13px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.06rem;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* How It Works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+
+    .step-card {
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .step-badge-icon {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    .step-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    /* Testimonials */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+
+    .testimonial-card {
+      padding: 24px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .testimonial-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .testimonial-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .stars-svg {
+      color: #f59e0b;
+      flex-shrink: 0;
+    }
+
+    .testimonial-quote {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border-outer);
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent) 0%, #0ea5e9 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .author-meta strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .author-meta span {
+      display: block;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .cta-banner {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 32px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-specular);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .cta-banner h2 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .cta-banner p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    .landing-footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--glass-border-outer);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      padding: 44px 28px 28px;
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--glass-border-outer);
+    }
+
+    .footer-brand p {
+      margin: 12px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 300px;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links a,
+    .footer-links button {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      border-radius: 0;
+      transition: color 0.16s ease;
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover {
+      color: var(--accent);
+      transform: none;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .visual-story-card {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .features-grid,
+      .steps-grid,
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Graphics -->
+  <div class="bg-graphics" aria-hidden="true">
+    <div class="bg-grid-pattern"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <nav class="landing-nav">
+    <div class="landing-nav-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-logo-svg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+        </span>
+        <span class="brand-name">Patch</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="/discover.html" class="nav-link-plain">Discover</a>
+        <a href="/eval.html" class="nav-link-plain">AI Mentor</a>
+        <a href="/feedback.html" class="nav-link-plain">Community Feedback</a>
+        <button type="button" id="landingThemeBtn" onclick="toggleLandingTheme()">&#9790; Theme</button>
+        <a href="/discover.html" style="text-decoration:none;"><button type="button" class="primary">Launch App &rarr;</button></a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          Built for High School Founders
+        </div>
+        <h1>Start a real business in your town <span class="hero-highlight">before you graduate.</span></h1>
+        <p class="hero-desc">
+          Don&rsquo;t guess what to build for DECA, FBLA, or your first weekend side hustle. Patch scans real local problems in your school district and neighborhood—showing you low-cost businesses you can launch after school with under $150.
+        </p>
+        <div class="hero-cta-row">
+          <a href="/discover.html"><button type="button" class="primary">Find Student-Friendly Ideas &rarr;</button></a>
+          <button type="button" onclick="openPatchGlobePicker()">&#127758; Find Your Hometown on 3D Globe</button>
+        </div>
+
+        <div class="hero-mini-pills">
+          <span class="hero-mini-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Under $150 Startup Cost
+          </span>
+          <span class="hero-mini-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            DECA &amp; FBLA Ready Data
+          </span>
+          <span class="hero-mini-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Weekend Launch Guides
+          </span>
+        </div>
+      </div>
+
+      <div class="launcher-card">
+        <!-- Decorative Radar Rings Graphic -->
+        <svg class="card-corner-graphic" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="80" cy="40" r="18"/>
+          <circle cx="80" cy="40" r="34" stroke-dasharray="4 4"/>
+          <circle cx="80" cy="40" r="52"/>
+          <line x1="80" y1="40" x2="36" y2="72"/>
+        </svg>
+
+        <div class="launcher-head">
+          <h2><span class="live-pulse-dot"></span> Student-Ready Opportunities</h2>
+          <button type="button" class="globe-trigger-btn" onclick="openPatchGlobePicker()">&#127758; 3D Globe</button>
+        </div>
+
+        <div id="landingCityChips" class="city-chips"></div>
+
+        <div id="landingPreviewFeed" class="preview-feed">
+          <div class="preview-item">
+            <div class="preview-item-text">
+              <h4>Loading student business ideas...</h4>
+              <p>Connecting to Patch community store...</p>
+            </div>
+          </div>
+        </div>
+
+        <a href="/discover.html" style="text-decoration:none; display:block;">
+          <button type="button" class="primary" style="width:100%;" id="enterCityBtn">Explore Discover Feed &rarr;</button>
+        </a>
+      </div>
+    </section>
+
+    <!-- Visual Pipeline Graphic Banner -->
+    <section class="visual-story-card" aria-label="How local data becomes a teen business">
+      <div class="visual-story-copy">
+        <h3>From Hometown Complaint to Weekend Paycheck</h3>
+        <p>Patch turns messy neighborhood posts into a clear demand graph and a step-by-step launch checklist tailored for a high school schedule.</p>
+      </div>
+
+      <svg class="pipeline-graphic" viewBox="0 0 560 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Connector Arrows -->
+        <path d="M164 62 H196" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+        <polygon points="196,57 205,62 196,67" fill="#6366f1"/>
+        <path d="M358 62 H390" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+        <polygon points="390,57 399,62 390,67" fill="#0ea5e9"/>
+
+        <!-- Node 1: Local Signal -->
+        <rect x="6" y="14" width="154" height="96" rx="16" fill="rgba(99,102,241,0.12)" stroke="rgba(99,102,241,0.45)" stroke-width="1.5"/>
+        <circle cx="34" cy="42" r="14" fill="#6366f1"/>
+        <path d="M34 35c-2.8 0-5 2.2-5 5 0 3.7 5 9 5 9s5-5.3 5-9c0-2.8-2.2-5-5-5zm0 6.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="#fff"/>
+        <text x="56" y="40" fill="currentColor" font-size="11.5" font-weight="800">Local Signal</text>
+        <text x="56" y="54" fill="currentColor" opacity="0.7" font-size="9.5">24+ Town Posts</text>
+        <rect x="20" y="72" width="126" height="24" rx="7" fill="rgba(99,102,241,0.16)"/>
+        <text x="30" y="88" fill="#6366f1" font-size="10" font-weight="700">&ldquo;Need Wi-Fi setup help&rdquo;</text>
+
+        <!-- Node 2: Demand Curve -->
+        <rect x="208" y="14" width="146" height="96" rx="16" fill="rgba(14,165,233,0.12)" stroke="rgba(14,165,233,0.45)" stroke-width="1.5"/>
+        <text x="224" y="38" fill="currentColor" font-size="11.5" font-weight="800">1-Yr Trend</text>
+        <text x="312" y="38" fill="#10b981" font-size="10.5" font-weight="800">+185%</text>
+        <polyline points="224,88 248,80 272,83 296,65 320,56 338,44" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="338" cy="44" r="4" fill="#10b981"/>
+        <text x="224" y="101" fill="currentColor" opacity="0.65" font-size="9">Verified steady demand</text>
+
+        <!-- Node 3: Teen MVP -->
+        <rect x="402" y="14" width="152" height="96" rx="16" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.45)" stroke-width="1.5"/>
+        <circle cx="430" cy="42" r="14" fill="#10b981"/>
+        <path d="M425 42l3.5 3.5 7-7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="452" y="40" fill="currentColor" font-size="11.5" font-weight="800">Weekend MVP</text>
+        <text x="452" y="54" fill="currentColor" opacity="0.7" font-size="9.5">$35 Startup Cost</text>
+        <rect x="416" y="72" width="124" height="24" rx="7" fill="rgba(16,185,129,0.18)"/>
+        <text x="427" y="88" fill="#10b981" font-size="10" font-weight="700">First 10 Neighbors &rarr;</text>
+      </svg>
+    </section>
+
+    <section class="stats-strip" aria-label="High school builder highlights">
+      <div class="stat-box">
+        <span class="stat-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </span>
+        <div>
+          <span class="stat-num">$0–$150</span>
+          <span class="stat-label">Typical Teen Launch Budget</span>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </span>
+        <div>
+          <span class="stat-num">5–8 hrs</span>
+          <span class="stat-label">After School &amp; Weekends</span>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </span>
+        <div>
+          <span class="stat-num">100% Real</span>
+          <span class="stat-label">Local Demand Trend Curves</span>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/>
+          </svg>
+        </span>
+        <div>
+          <span class="stat-num">Zero Exp.</span>
+          <span class="stat-label">24/7 AI Mentor Guidance</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-grid">
+      <div class="feature-card">
+        <div class="feature-art">
+          <!-- Illustrated Mini Globe Graphic -->
+          <svg width="220" height="90" viewBox="0 0 220 90" fill="none">
+            <circle cx="110" cy="45" r="34" fill="rgba(99,102,241,0.16)" stroke="#6366f1" stroke-width="2"/>
+            <ellipse cx="110" cy="45" rx="16" ry="34" stroke="#6366f1" stroke-width="1.4" stroke-dasharray="3 3"/>
+            <line x1="76" y1="45" x2="144" y2="45" stroke="#6366f1" stroke-width="1.4"/>
+            <circle cx="122" cy="34" r="5" fill="#f43f5e"/>
+            <circle cx="122" cy="34" r="10" stroke="#f43f5e" stroke-width="1.4" opacity="0.6"/>
+            <rect x="134" y="21" width="66" height="20" rx="10" fill="#6366f1"/>
+            <text x="144" y="34" fill="#fff" font-size="9.5" font-weight="700">Your Town</text>
+          </svg>
+        </div>
+        <div>
+          <h3>Any Hometown or School District</h3>
+          <p>Spin the 3D globe or search your exact town to uncover problems parents, neighbors, and fellow students actually complain about.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-art">
+          <!-- Illustrated Budget Gauge Graphic -->
+          <svg width="220" height="90" viewBox="0 0 220 90" fill="none">
+            <rect x="26" y="22" width="168" height="46" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.6"/>
+            <circle cx="54" cy="45" r="14" fill="#10b981"/>
+            <text x="50" y="50" fill="#fff" font-size="14" font-weight="800">$</text>
+            <text x="78" y="42" fill="currentColor" font-size="11" font-weight="800">Backpack Budget</text>
+            <rect x="78" y="49" width="98" height="8" rx="4" fill="rgba(16,185,129,0.22)"/>
+            <rect x="78" y="49" width="38" height="8" rx="4" fill="#10b981"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Backpack-Budget Ideas</h3>
+          <p>Every idea is filtered for high schoolers—no massive loans, office leases, or legal headaches. Just practical services and micro-apps.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-art">
+          <!-- Illustrated AI Mentor Chat Bubble Graphic -->
+          <svg width="220" height="90" viewBox="0 0 220 90" fill="none">
+            <rect x="24" y="16" width="124" height="26" rx="11" fill="rgba(14,165,233,0.18)" stroke="#0ea5e9" stroke-width="1.4"/>
+            <text x="36" y="33" fill="currentColor" font-size="9.5" font-weight="700">How much should I charge?</text>
+            <rect x="64" y="48" width="132" height="28" rx="11" fill="#6366f1"/>
+            <text x="76" y="65" fill="#fff" font-size="9.5" font-weight="700">Start at $25/hr + flyer kit</text>
+          </svg>
+        </div>
+        <div>
+          <h3>AI Mentor &amp; Pitch Helper</h3>
+          <p>Stuck on pricing, flyers, or DECA pitch decks? Chat with Patch AI Mentor to turn a raw local problem into a step-by-step weekend launch plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2>How High Schoolers Use Patch</h2>
+      <p>Go from &ldquo;I want to make my own money&rdquo; to your first paying customer this weekend.</p>
+    </div>
+    <section class="steps-grid">
+      <div class="step-card">
+        <div class="step-top">
+          <span class="step-num">1</span>
+          <svg class="step-badge-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <h3>Pin Your Town</h3>
+        <p>Pick your city or suburb on the 3D globe to see real local frustrations—like busy parents needing tech help, lawn care, or tutoring.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-top">
+          <span class="step-num">2</span>
+          <svg class="step-badge-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </div>
+        <h3>Pick a Weekend-Sized Idea</h3>
+        <p>Check the 1-year demand chart and startup cost badge to choose an idea that fits your allowance, schedule, and skills.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-top">
+          <span class="step-num">3</span>
+          <svg class="step-badge-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+          </svg>
+        </div>
+        <h3>Launch with AI Mentor</h3>
+        <p>Click any idea to get a beginner-friendly checklist—what to charge, how to message your first 10 neighbors, and what to avoid.</p>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2>Built by High School Founders Like You</h2>
+      <p>Sample stories from 9th–12th grade builders turning local problems into real income and club projects.</p>
+    </div>
+    <section class="testimonials-grid">
+      <div class="testimonial-card">
+        <div>
+          <div class="testimonial-head-row">
+            <span class="testimonial-tag">11th Grade &bull; Austin, TX</span>
+            <svg class="stars-svg" width="76" height="14" viewBox="0 0 80 14" fill="currentColor">
+              <polygon points="7,1 8.8,4.8 13,5.4 10,8.3 10.7,12.5 7,10.5 3.3,12.5 4,8.3 1,5.4 5.2,4.8"/>
+              <polygon points="23,1 24.8,4.8 29,5.4 26,8.3 26.7,12.5 23,10.5 19.3,12.5 20,8.3 17,5.4 21.2,4.8"/>
+              <polygon points="39,1 40.8,4.8 45,5.4 42,8.3 42.7,12.5 39,10.5 35.3,12.5 36,8.3 33,5.4 37.2,4.8"/>
+              <polygon points="55,1 56.8,4.8 61,5.4 58,8.3 58.7,12.5 55,10.5 51.3,12.5 52,8.3 49,5.4 53.2,4.8"/>
+              <polygon points="71,1 72.8,4.8 77,5.4 74,8.3 74.7,12.5 71,10.5 67.3,12.5 68,8.3 65,5.4 69.2,4.8"/>
+            </svg>
+          </div>
+          <p class="testimonial-quote">
+            &ldquo;I used Patch to find a huge spike in neighborhood posts about seniors needing help setting up smart TVs and Wi-Fi. Started with $25 in printed flyers after soccer practice and made $480 my first month.&rdquo;
+          </p>
+        </div>
+        <div class="testimonial-author">
+          <div class="avatar-circle">MR</div>
+          <div class="author-meta">
+            <strong>Maya Rodriguez, 16</strong>
+            <span>Junior &bull; Founder, PorchTech Helpers</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div>
+          <div class="testimonial-head-row">
+            <span class="testimonial-tag">12th Grade &bull; DECA Finalist</span>
+            <svg class="stars-svg" width="76" height="14" viewBox="0 0 80 14" fill="currentColor">
+              <polygon points="7,1 8.8,4.8 13,5.4 10,8.3 10.7,12.5 7,10.5 3.3,12.5 4,8.3 1,5.4 5.2,4.8"/>
+              <polygon points="23,1 24.8,4.8 29,5.4 26,8.3 26.7,12.5 23,10.5 19.3,12.5 20,8.3 17,5.4 21.2,4.8"/>
+              <polygon points="39,1 40.8,4.8 45,5.4 42,8.3 42.7,12.5 39,10.5 35.3,12.5 36,8.3 33,5.4 37.2,4.8"/>
+              <polygon points="55,1 56.8,4.8 61,5.4 58,8.3 58.7,12.5 55,10.5 51.3,12.5 52,8.3 49,5.4 53.2,4.8"/>
+              <polygon points="71,1 72.8,4.8 77,5.4 74,8.3 74.7,12.5 71,10.5 67.3,12.5 68,8.3 65,5.4 69.2,4.8"/>
+            </svg>
+          </div>
+          <p class="testimonial-quote">
+            &ldquo;Our DECA team needed a real local problem with actual data. Patch showed a 1-year rise in youth sports gear swap requests in our suburb—we built a weekend pop-up exchange and took 2nd at state.&rdquo;
+          </p>
+        </div>
+        <div class="testimonial-author">
+          <div class="avatar-circle">DB</div>
+          <div class="author-meta">
+            <strong>Devon Brooks, 17</strong>
+            <span>Senior &bull; Co-Founder, CleatCycle</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div>
+          <div class="testimonial-head-row">
+            <span class="testimonial-tag">10th Grade &bull; Denver, CO</span>
+            <svg class="stars-svg" width="76" height="14" viewBox="0 0 80 14" fill="currentColor">
+              <polygon points="7,1 8.8,4.8 13,5.4 10,8.3 10.7,12.5 7,10.5 3.3,12.5 4,8.3 1,5.4 5.2,4.8"/>
+              <polygon points="23,1 24.8,4.8 29,5.4 26,8.3 26.7,12.5 23,10.5 19.3,12.5 20,8.3 17,5.4 21.2,4.8"/>
+              <polygon points="39,1 40.8,4.8 45,5.4 42,8.3 42.7,12.5 39,10.5 35.3,12.5 36,8.3 33,5.4 37.2,4.8"/>
+              <polygon points="55,1 56.8,4.8 61,5.4 58,8.3 58.7,12.5 55,10.5 51.3,12.5 52,8.3 49,5.4 53.2,4.8"/>
+              <polygon points="71,1 72.8,4.8 77,5.4 74,8.3 74.7,12.5 71,10.5 67.3,12.5 68,8.3 65,5.4 69.2,4.8"/>
+            </svg>
+          </div>
+          <p class="testimonial-quote">
+            &ldquo;I had zero business experience and only $60 saved up. Patch AI Mentor walked me through pricing a weekend bike tune-up and trash-bin cleaning service on my street before I spent a dime.&rdquo;
+          </p>
+        </div>
+        <div class="testimonial-author">
+          <div class="avatar-circle">SL</div>
+          <div class="author-meta">
+            <strong>Sora Lin, 15</strong>
+            <span>Sophomore &bull; Weekend Neighborhood Operator</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <h2>Got an idea for a side hustle or school club project?</h2>
+        <p>Test it with Patch AI Mentor for free—get a teen-friendly startup budget, pricing guide, and first-customer script.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="/eval.html" style="text-decoration:none;"><button type="button" class="primary">Test My Idea with AI &rarr;</button></a>
+        <a href="/feedback.html" style="text-decoration:none;"><button type="button">Post a School/Local Need</button></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="brand-mark">
+            <span class="brand-logo-svg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                <circle cx="12" cy="9" r="2.5"/>
+              </svg>
+            </span>
+            <span class="brand-name">Patch</span>
+          </a>
+          <p>Helping high school students spot real problems in their hometown and launch low-cost businesses after school.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Student Tools</h4>
+          <ul class="footer-links">
+            <li><a href="/discover.html">Teen Business Ideas</a></li>
+            <li><a href="/discover.html#problems">Local Community Problems</a></li>
+            <li><a href="/eval.html">AI Startup Mentor</a></li>
+            <li><a href="/saved.html">My Saved Ideas</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore Towns</h4>
+          <ul class="footer-links">
+            <li><a href="/discover.html?location=Austin%2C%20TX">Austin, TX</a></li>
+            <li><a href="/discover.html?location=Chicago%2C%20IL">Chicago, IL</a></li>
+            <li><a href="/discover.html?location=Denver%2C%20CO">Denver, CO</a></li>
+            <li><button type="button" onclick="openPatchGlobePicker()">Pick Your Hometown &rarr;</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Clubs &amp; Projects</h4>
+          <ul class="footer-links">
+            <li><a href="/eval.html">DECA / FBLA Pitch Builder</a></li>
+            <li><a href="/feedback.html">Submit a Local Problem</a></li>
+            <li><a href="#top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">Back to Top &uarr;</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Patch Labs. Built for high school entrepreneurs &amp; student builders.</span>
+        <span class="footer-status"><span class="status-dot"></span> Student Edition Live</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/landing.js?v=3"></script>
+  <script src="/map-picker.js?v=16"></script>
+</body>
+</html>

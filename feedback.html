@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Submit Community Feedback</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <style>
+    :root {
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    label { font-size: 0.85rem; font-weight: 600; }
+    select, input, textarea, button { font-family: inherit; font-size: 0.92rem; }
+
+    select, input, textarea {
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 500;
+    }
+
+    button.primary {
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    .meta { font-size: 0.82rem; margin-top: 8px; }
+    .form-grid { display: grid; gap: 12px; margin-top: 12px; }
+  </style>
+  <link rel="stylesheet" href="/layout.css?v=15" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=15" allowtransparency="true" title="Patch navigation"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <div class="card">
+          <h2>Submit a Real Local Problem or Business Opportunity</h2>
+          <p class="meta">Submissions are anonymized before storage and automatically generate a local business idea in <strong>Discover</strong> for <strong id="selectedLocLabel">your selected community</strong>.</p>
+          <div class="form-grid">
+            <div>
+              <label for="fbCategory">Category</label>
+              <select id="fbCategory">
+                <option value="Food & Hospitality">Food &amp; Hospitality</option>
+                <option value="Retail & Local Services">Retail &amp; Local Services</option>
+                <option value="Community & Civic">Community &amp; Civic</option>
+                <option value="Outdoors & Recreation">Outdoors &amp; Recreation</option>
+                <option value="Education & Youth">Education &amp; Youth</option>
+                <option value="Transit & Mobility">Transit &amp; Mobility</option>
+                <option value="Tech & Software">Tech &amp; Software</option>
+              </select>
+            </div>
+            <div>
+              <label for="fbTitle">What is the recurring local gap or need?</label>
+              <input id="fbTitle" type="text" placeholder="e.g., No late-night study cafes or weekend gear rentals near the trailhead" />
+            </div>
+            <div>
+              <label for="fbDescription">Context &amp; who experiences it</label>
+              <textarea id="fbDescription" rows="3" placeholder="Explain why current options fall short and who would pay for a better solution..."></textarea>
+            </div>
+            <div>
+              <label for="fbContributor">Optional role or nickname (hashed into an anonymous ID)</label>
+              <input id="fbContributor" type="text" placeholder="e.g., Local resident, grad student, small shop owner" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="primary" onclick="submitFeedback()">Submit &amp; Generate Idea</button>
+              <a href="/discover.html#problems" style="text-decoration:none;"><button type="button">View Community Problems</button></a>
+            </div>
+          </div>
+          <p id="fbStatus" class="meta"></p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      locations: [],
+      selected_location: "",
+      saved_idea_ids: [],
+    };
+
+    function syncSidebar() {
+      const frame = document.getElementById("sidebarFrame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          {
+            type: "patch:stateSynced",
+            count: (state.saved_idea_ids || []).length,
+            locations: state.locations,
+            selected_location: state.selected_location,
+          },
+          "*"
+        );
+      }
+    }
+
+    async function loadState(locationOverride = null) {
+      const savedLoc = locationOverride || localStorage.getItem("patch_selected_location");
+      const query = savedLoc ? `?location=${encodeURIComponent(savedLoc)}` : "";
+      const res = await fetch(`/api/state${query}`);
+      state = await res.json();
+      localStorage.setItem("patch_selected_location", state.selected_location);
+
+      document.getElementById("selectedLocLabel").textContent = state.selected_location;
+      syncSidebar();
+    }
+
+    async function submitFeedback() {
+      const status = document.getElementById("fbStatus");
+      const title = document.getElementById("fbTitle").value.trim();
+      const description = document.getElementById("fbDescription").value.trim();
+      const category = document.getElementById("fbCategory").value;
+      const contributor_note = document.getElementById("fbContributor").value.trim();
+
+      if (!title || !description) {
+        status.textContent = "Please enter both a problem summary and context.";
+        return;
+      }
+
+      status.textContent = "Submitting anonymized feedback and generating a business idea...";
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          location: state.selected_location,
+          category,
+          title,
+          description,
+          contributor_note: contributor_note || null,
+        }),
+      });
+
+      if (!res.ok) {
+        status.textContent = "Could not submit feedback. Please check your input length.";
+        return;
+      }
+
+      const data = await res.json();
+      document.getElementById("fbTitle").value = "";
+      document.getElementById("fbDescription").value = "";
+      document.getElementById("fbContributor").value = "";
+      status.innerHTML = `Submitted! Generated business idea: <strong>${escapeHtml(data.generated_idea.title)}</strong>. <a href="/discover.html">View in Discover &rarr;</a>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "patch:locationChanged") {
+        loadState(event.data.location);
+      }
+    });
+
+    loadState();
+  </script>
+  <script src="/map-picker.js?v=15"></script>
+</body>
+</html>
