@@ -3,432 +3,279 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Patch Navigation</title>
+  <title>Patch Sidebar</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
   <style>
-    :root {
-      --divider: rgba(148, 163, 184, 0.25);
-      --text: #0f172a;
-      --muted: #64748b;
-      --pill-bg: rgba(255, 255, 255, 0.42);
-      --pill-border: rgba(255, 255, 255, 0.72);
-      --active-bg: rgba(255, 255, 255, 0.92);
-      --input-bg: rgba(255, 255, 255, 0.66);
-      --input-border: rgba(148, 163, 184, 0.45);
-      --accent: #0f172a;
-      --accent-contrast: #ffffff;
-      --accent-soft: rgba(15, 23, 42, 0.08);
-    }
-
-    :root[data-theme="dark"] {
-      --divider: rgba(255, 255, 255, 0.12);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --pill-bg: rgba(30, 41, 59, 0.55);
-      --pill-border: rgba(255, 255, 255, 0.12);
-      --active-bg: rgba(30, 41, 59, 0.92);
-      --input-bg: rgba(15, 23, 42, 0.64);
-      --input-border: rgba(255, 255, 255, 0.16);
-      --accent: #f8fafc;
-      --accent-contrast: #0f172a;
-      --accent-soft: rgba(248, 250, 252, 0.14);
-    }
-
-    :root[data-bg="emerald"] {
-      --accent: #047857;
-      --accent-contrast: #ffffff;
-      --accent-soft: rgba(5, 150, 105, 0.14);
-    }
-    :root[data-theme="dark"][data-bg="emerald"] {
-      --accent: #34d399;
-      --accent-contrast: #022c22;
-      --accent-soft: rgba(52, 211, 153, 0.16);
-    }
-
-    :root[data-bg="indigo"] {
-      --accent: #4338ca;
-      --accent-contrast: #ffffff;
-      --accent-soft: rgba(79, 70, 229, 0.14);
-    }
-    :root[data-theme="dark"][data-bg="indigo"] {
-      --accent: #818cf8;
-      --accent-contrast: #0f172a;
-      --accent-soft: rgba(129, 140, 248, 0.16);
-    }
-
-    :root[data-bg="amber"] {
-      --accent: #b45309;
-      --accent-contrast: #ffffff;
-      --accent-soft: rgba(217, 119, 6, 0.15);
-    }
-    :root[data-theme="dark"][data-bg="amber"] {
-      --accent: #fbbf24;
-      --accent-contrast: #1c1917;
-      --accent-soft: rgba(251, 191, 36, 0.16);
-    }
-
-    :root[data-bg="rose"] {
-      --accent: #be123c;
-      --accent-contrast: #ffffff;
-      --accent-soft: rgba(225, 29, 72, 0.14);
-    }
-    :root[data-theme="dark"][data-bg="rose"] {
-      --accent: #fb7185;
-      --accent-contrast: #1f070e;
-      --accent-soft: rgba(251, 113, 133, 0.16);
-    }
-
     * { box-sizing: border-box; }
 
-    html,
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       height: 100%;
-      background: transparent !important;
-      color: var(--text);
+      background: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
-    body {
-      padding: 18px 14px;
+    .sidebar-shell {
+      height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      padding: 18px 14px;
+      gap: 16px;
       overflow-y: auto;
     }
 
-    .brand {
-      padding: 0 6px 14px;
-      border-bottom: 1px solid var(--divider);
-      margin-bottom: 12px;
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 10px;
     }
 
-    .brand a {
+    .brand-link {
       text-decoration: none;
       color: inherit;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 1.2rem;
       letter-spacing: -0.02em;
-      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .brand p {
-      margin: 3px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.35;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent, #10b981);
+      display: inline-block;
     }
 
-    .community-box {
+    .loc-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
       margin-bottom: 12px;
-      padding: 10px;
-      border-radius: 11px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
     }
 
-    .section-label {
+    .loc-label {
       display: block;
-      margin-bottom: 2px;
-      font-size: 0.71rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      opacity: 0.75;
+      margin-bottom: 6px;
     }
 
-    .community-select {
+    .loc-select {
       width: 100%;
+      padding: 7px 9px;
+      border-radius: 9px;
       font-family: inherit;
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--text);
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 8px;
-      padding: 7px 9px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .globe-btn {
-      width: 100%;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--pill-border);
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-
-    .globe-btn:hover {
-      background: var(--accent);
-      color: var(--accent-contrast);
     }
 
     .nav-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
-    .nav-divider {
-      height: 1px;
-      background: var(--divider);
-      margin: 5px 4px;
-    }
-
-    .nav-link {
-      position: relative;
-      overflow: hidden;
-      isolation: isolate;
+    .nav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      text-decoration: none;
-      padding: 9px 12px;
+      gap: 8px;
+      padding: 10px 12px;
       border-radius: 11px;
+      text-decoration: none;
+      color: inherit;
       font-size: 0.9rem;
       font-weight: 600;
-      color: var(--text);
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      transition: color 0.22s ease, border-color 0.22s ease;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .nav-link::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--accent);
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 0.24s cubic-bezier(0.25, 1, 0.5, 1);
-      z-index: -1;
-      border-radius: inherit;
+    .nav-item:hover {
+      background: var(--glass-bg-strong);
     }
 
-    .nav-link:hover {
-      color: var(--accent-contrast);
-      border-color: var(--accent);
-    }
-
-    .nav-link:hover::before {
-      transform: scaleX(1);
-    }
-
-    .nav-link.active {
-      background: var(--active-bg);
-      color: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
-    }
-
-    .nav-link.active:hover {
-      color: var(--accent-contrast);
-    }
-
-    .nav-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 22px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
+    .nav-item.active {
       background: var(--accent-soft);
       color: var(--accent);
-      transition: background 0.22s ease, color 0.22s ease;
+      border: 1px solid var(--accent-border);
     }
 
-    .nav-link:hover .nav-badge {
-      background: var(--accent-contrast);
-      color: var(--accent);
-    }
-
-    .appearance-box {
-      margin-top: 14px;
-      padding: 11px;
-      border-radius: 12px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-    }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 9px;
-      background: rgba(148, 163, 184, 0.16);
-      border: 1px solid var(--pill-border);
-      margin-bottom: 10px;
-    }
-
-    .mode-btn {
-      cursor: pointer;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.77rem;
-      font-weight: 600;
-      padding: 5px 8px;
-      border-radius: 7px;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--active-bg);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
-    }
-
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-
-    .swatch-btn {
-      cursor: pointer;
-      width: 100%;
-      aspect-ratio: 1 / 1;
+    .count-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
-      border: 2px solid rgba(148, 163, 184, 0.55);
-      padding: 0;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
     }
 
-    .swatch-btn:hover {
-      transform: scale(1.12);
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
     }
 
-    .swatch-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--active-bg);
-      transform: scale(1.08);
+    .footer-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .theme-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
+  <link rel="stylesheet" href="/layout.css?v=16" />
 </head>
 <body>
-  <div>
-    <div class="brand">
-      <a href="/" target="_top">
-        <h1>Patch</h1>
-        <p>Local needs &amp; business ideas</p>
-      </a>
+  <aside class="sidebar-shell">
+    <div>
+      <div class="brand-row">
+        <a href="/landing.html" target="_top" class="brand-link">
+          <span class="brand-dot"></span>
+          <span>Patch</span>
+        </a>
+      </div>
+
+      <div class="loc-card">
+        <label class="loc-label" for="locationSelect">Community</label>
+        <select id="locationSelect" class="loc-select" onchange="onLocationChange()">
+          <option value="Austin, TX">Austin, TX</option>
+          <option value="Chicago, IL">Chicago, IL</option>
+          <option value="Denver, CO">Denver, CO</option>
+          <option value="Seattle, WA">Seattle, WA</option>
+        </select>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <a id="nav-discover" href="/discover.html" target="_top" class="nav-item">
+          <span>Discover</span>
+        </a>
+        <a id="nav-eval" href="/eval.html" target="_top" class="nav-item">
+          <span>Evaluate Idea</span>
+        </a>
+        <a id="nav-saved" href="/saved.html" target="_top" class="nav-item">
+          <span>Saved Ideas</span>
+          <span id="savedCountPill" class="count-pill">0</span>
+        </a>
+        <a id="nav-milestones" href="/milestones.html" target="_top" class="nav-item">
+          <span>Business Milestones</span>
+        </a>
+        <a id="nav-profile" href="/profile.html" target="_top" class="nav-item">
+          <span>Profile &amp; Badges</span>
+        </a>
+      </nav>
     </div>
 
-    <div class="community-box">
-      <label class="section-label" for="sidebarLocationSelect">Community</label>
-      <select id="sidebarLocationSelect" class="community-select"></select>
-      <button type="button" class="globe-btn" onclick="openGlobeFromSidebar()">&#127758; Pick on 3D Globe</button>
+    <div class="sidebar-footer">
+      <div class="footer-controls">
+        <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">Theme</button>
+        <button type="button" class="theme-btn" id="bgToggleBtn" onclick="toggleBg()">Surface</button>
+      </div>
+      <a id="nav-auth" href="/signin.html" target="_top" class="nav-item" style="font-size:0.84rem; padding:8px 10px;">
+        <span id="authLinkLabel">Sign In</span>
+      </a>
     </div>
-
-    <nav class="nav-list">
-      <a class="nav-link" data-paths="/discover.html,/index.html" href="/discover.html" target="_top">
-        <span>Discover</span>
-      </a>
-      <a class="nav-link" data-paths="/eval.html" href="/eval.html" target="_top">
-        <span>Evaluate Idea</span>
-      </a>
-      <a class="nav-link" data-paths="/feedback.html" href="/feedback.html" target="_top">
-        <span>Community Feedback</span>
-      </a>
-
-      <div class="nav-divider"></div>
-
-      <a class="nav-link" data-paths="/saved.html" href="/saved.html" target="_top">
-        <span>Saved Ideas</span>
-        <span id="sidebarSavedCount" class="nav-badge">0</span>
-      </a>
-    </nav>
-  </div>
-
-  <div class="appearance-box">
-    <span class="section-label" style="margin-bottom:6px;">Mode</span>
-    <div class="mode-switch" role="group" aria-label="Light or Dark mode">
-      <button type="button" id="lightModeBtn" class="mode-btn" onclick="setTheme('light')">&#9728; Light</button>
-      <button type="button" id="darkModeBtn" class="mode-btn" onclick="setTheme('dark')">&#9790; Dark</button>
-    </div>
-
-    <span class="section-label" style="margin-bottom:6px;">Background</span>
-    <div class="swatch-grid" role="group" aria-label="Choose background color">
-      <button type="button" class="swatch-btn" data-bg="white" style="background:#ffffff;" title="White" onclick="setBgColor('white')"></button>
-      <button type="button" class="swatch-btn" data-bg="black" style="background:#000000;" title="Black" onclick="setBgColor('black')"></button>
-      <button type="button" class="swatch-btn" data-bg="slate" style="background:#64748b;" title="Slate" onclick="setBgColor('slate')"></button>
-      <button type="button" class="swatch-btn" data-bg="emerald" style="background:#10b981;" title="Emerald" onclick="setBgColor('emerald')"></button>
-      <button type="button" class="swatch-btn" data-bg="indigo" style="background:#6366f1;" title="Indigo" onclick="setBgColor('indigo')"></button>
-      <button type="button" class="swatch-btn" data-bg="amber" style="background:#f59e0b;" title="Amber" onclick="setBgColor('amber')"></button>
-      <button type="button" class="swatch-btn" data-bg="rose" style="background:#f43f5e;" title="Rose" onclick="setBgColor('rose')"></button>
-    </div>
-  </div>
+  </aside>
 
   <script>
-    function applyAppearance(theme, bg) {
-      document.documentElement.setAttribute("data-theme", theme);
-      document.documentElement.setAttribute("data-bg", bg);
-
-      document.getElementById("lightModeBtn").classList.toggle("active", theme === "light");
-      document.getElementById("darkModeBtn").classList.toggle("active", theme === "dark");
-
-      document.querySelectorAll(".swatch-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-bg") === bg);
-      });
-
+    function highlightActiveNav() {
+      let parentPath = "";
       try {
-        window.parent.document.documentElement.setAttribute("data-theme", theme);
-        window.parent.document.documentElement.setAttribute("data-bg", bg);
-      } catch (e) {
-        // Cross-origin fallback
+        parentPath = window.parent.location.pathname || "";
+      } catch {
+        parentPath = "";
+      }
+
+      const map = {
+        "/discover.html": "nav-discover",
+        "/eval.html": "nav-eval",
+        "/saved.html": "nav-saved",
+        "/milestones.html": "nav-milestones",
+        "/profile.html": "nav-profile",
+        "/signin.html": "nav-auth",
+      };
+
+      const activeId = map[parentPath];
+      if (activeId) {
+        const el = document.getElementById(activeId);
+        if (el) el.classList.add("active");
       }
     }
 
-    function initAppearance() {
-      const theme = localStorage.getItem("patch_theme") || "light";
-      const bg = localStorage.getItem("patch_bg") || "white";
-      applyAppearance(theme, bg);
+    function populateLocations(locations, selectedLocation) {
+      const select = document.getElementById("locationSelect");
+      if (!select) return;
+      const list = Array.isArray(locations) && locations.length
+        ? locations
+        : ["Austin, TX", "Chicago, IL", "Denver, CO", "Seattle, WA"];
+
+      const current = selectedLocation || localStorage.getItem("patch_selected_location") || list[0];
+      if (!list.includes(current)) list.push(current);
+
+      select.innerHTML = list
+        .map((loc) => `<option value="${escapeHtml(loc)}" ${loc === current ? "selected" : ""}>${escapeHtml(loc)}</option>`)
+        .join("");
     }
 
-    function setTheme(theme) {
-      localStorage.setItem("patch_theme", theme);
-      const currentBg = localStorage.getItem("patch_bg") || "white";
-      let nextBg = currentBg;
-      if (theme === "dark" && currentBg === "white") nextBg = "black";
-      if (theme === "light" && currentBg === "black") nextBg = "white";
-      localStorage.setItem("patch_bg", nextBg);
-      applyAppearance(theme, nextBg);
-    }
-
-    function setBgColor(bg) {
-      localStorage.setItem("patch_bg", bg);
-      let currentTheme = localStorage.getItem("patch_theme") || "light";
-      if (bg === "black") currentTheme = "dark";
-      if (bg === "white") currentTheme = "light";
-      localStorage.setItem("patch_theme", currentTheme);
-      applyAppearance(currentTheme, bg);
-    }
-
-    function openGlobeFromSidebar() {
-      try {
-        window.parent.postMessage({ type: "patch:openGlobe" }, "*");
-      } catch (e) {
-        // Fallback
+    function onLocationChange() {
+      const select = document.getElementById("locationSelect");
+      const nextLoc = select.value;
+      localStorage.setItem("patch_selected_location", nextLoc);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "patch:locationChanged", location: nextLoc }, "*");
       }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("patch_theme", next);
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        window.parent.document.documentElement.setAttribute("data-theme", next);
+      } catch {}
+    }
+
+    function toggleBg() {
+      const order = ["white", "warm", "glass"];
+      const current = document.documentElement.getAttribute("data-bg") || "white";
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      localStorage.setItem("patch_bg", next);
+      document.documentElement.setAttribute("data-bg", next);
+      try {
+        window.parent.document.documentElement.setAttribute("data-bg", next);
+      } catch {}
+    }
+
+    function updateAuthLabel() {
+      try {
+        const user = JSON.parse(localStorage.getItem("patch_user") || "null");
+        const label = document.getElementById("authLinkLabel");
+        if (label && user && (user.name || user.email)) {
+          label.textContent = user.name || user.email;
+        }
+      } catch {}
     }
 
     function escapeHtml(str) {
@@ -439,87 +286,34 @@
         .replaceAll('"', "&quot;");
     }
 
-    function renderLocationOptions(locations, selectedLocation) {
-      const select = document.getElementById("sidebarLocationSelect");
-      const list = Array.isArray(locations) && locations.length
-        ? [...locations]
-        : ["Austin, TX", "Chicago, IL", "Denver, CO", "Seattle, WA"];
-      if (selectedLocation && !list.includes(selectedLocation)) {
-        list.unshift(selectedLocation);
-      }
-      select.innerHTML = list
-        .map(
-          (loc) =>
-            `<option value="${escapeHtml(loc)}" ${loc === selectedLocation ? "selected" : ""}>${escapeHtml(loc)}</option>`
-        )
-        .join("");
-    }
-
-    (function () {
-      let currentPath = "/discover.html";
-      try {
-        currentPath = window.parent.location.pathname || "/discover.html";
-      } catch (e) {
-        currentPath = "/discover.html";
-      }
-      document.querySelectorAll(".nav-link").forEach((link) => {
-        const paths = (link.getAttribute("data-paths") || "").split(",");
-        if (paths.includes(currentPath)) {
-          link.classList.add("active");
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "patch:stateSynced") {
+        const pill = document.getElementById("savedCountPill");
+        if (pill && typeof event.data.count === "number") {
+          pill.textContent = event.data.count;
         }
-      });
+        populateLocations(event.data.locations, event.data.selected_location);
+      }
+    });
 
-      // Immediately render cached location so the dropdown is never empty while /api/state loads
-      const initialLoc = localStorage.getItem("patch_selected_location") || "Austin, TX";
-      renderLocationOptions([], initialLoc);
-    })();
-
-    async function syncSidebarState() {
+    async function initSidebar() {
+      highlightActiveNav();
+      updateAuthLabel();
+      const savedLoc = localStorage.getItem("patch_selected_location");
+      populateLocations(null, savedLoc);
       try {
-        const savedLoc = localStorage.getItem("patch_selected_location");
         const query = savedLoc ? `?location=${encodeURIComponent(savedLoc)}` : "";
         const res = await fetch(`/api/state${query}`);
-        if (!res.ok) return;
-        const data = await res.json();
-
-        const count = Array.isArray(data.saved_idea_ids) ? data.saved_idea_ids.length : 0;
-        document.getElementById("sidebarSavedCount").textContent = count;
-        renderLocationOptions(data.locations, data.selected_location);
-      } catch (e) {
-        // Keep pre-rendered option on error
-      }
+        if (res.ok) {
+          const data = await res.json();
+          const pill = document.getElementById("savedCountPill");
+          if (pill) pill.textContent = (data.saved_idea_ids || []).length;
+          populateLocations(data.locations, data.selected_location);
+        }
+      } catch {}
     }
 
-    document.getElementById("sidebarLocationSelect").addEventListener("change", (e) => {
-      const nextLoc = e.target.value;
-      localStorage.setItem("patch_selected_location", nextLoc);
-      try {
-        window.parent.postMessage({ type: "patch:locationChanged", location: nextLoc }, "*");
-      } catch (err) {
-        // Fallback
-      }
-    });
-
-    window.addEventListener("message", (event) => {
-      if (!event.data) return;
-      if (event.data.type === "patch:savedUpdated") {
-        document.getElementById("sidebarSavedCount").textContent = event.data.count ?? 0;
-      }
-      if (event.data.type === "patch:stateSynced") {
-        if (typeof event.data.count === "number") {
-          document.getElementById("sidebarSavedCount").textContent = event.data.count;
-        }
-        renderLocationOptions(event.data.locations, event.data.selected_location);
-      }
-      if (event.data.type === "patch:locationChanged") {
-        const nextLoc = event.data.location || localStorage.getItem("patch_selected_location");
-        renderLocationOptions([], nextLoc);
-        syncSidebarState();
-      }
-    });
-
-    initAppearance();
-    syncSidebarState();
+    initSidebar();
   </script>
 </body>
 </html>

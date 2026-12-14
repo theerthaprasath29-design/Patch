@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Business Milestone Hub</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <style>
+    :root {
+      --radius: 16px;
+      --success-bg: rgba(236, 253, 245, 0.85);
+      --success-text: #065f46;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    label { font-size: 0.85rem; font-weight: 600; }
+    select, input, textarea, button { font-family: inherit; font-size: 0.92rem; }
+
+    select, input, textarea {
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 500;
+    }
+
+    button.primary {
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 24px 56px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 { margin: 0 0 8px; font-size: 1.18rem; }
+    .card h3 { margin: 0 0 6px; font-size: 1.04rem; }
+    .meta { font-size: 0.83rem; margin-top: 6px; }
+
+    /* Venture Selector & Progress Bar */
+    .venture-top-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    /* Per-Idea Milestone Cards */
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .milestone-card {
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease;
+    }
+
+    .milestone-card.completed {
+      border-color: var(--accent, #10b981);
+      background: var(--accent-soft);
+    }
+
+    .milestone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .step-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      margin-bottom: 5px;
+    }
+
+    .milestone-check-btn {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Per-Idea Revenue & Customer Log */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kpi-box {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .kpi-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .sale-add-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sale-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    .money-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success-text);
+      margin-left: 6px;
+    }
+
+    /* Per-Idea Action Checklist */
+    .task-add-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    .task-row.done span {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    @media (max-width: 760px) {
+      .venture-top-grid, .milestone-grid, .kpi-strip, .sale-add-form, .task-add-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/layout.css?v=16" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=16" allowtransparency="true" title="Patch navigation" onload="syncSidebar()"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <!-- 1. Select Specific Business Idea & View Its Progress -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2>Business Milestone Hub</h2>
+              <p class="meta" style="margin:2px 0 0;">Each business idea has its own separate milestones, customer log, and earnings tracker. Select an idea below to track your progress.</p>
+            </div>
+            <a href="/discover.html" style="text-decoration:none;">
+              <button type="button">Browse Ideas</button>
+            </a>
+          </div>
+
+          <div class="venture-top-grid">
+            <div>
+              <label for="activeVentureSelect">Select Specific Business Idea</label>
+              <select id="activeVentureSelect" onchange="onVentureChange()"></select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="primary" style="flex:1;" onclick="openVentureInChatbot()">Ask AI Mentor About This Idea &rarr;</button>
+            </div>
+          </div>
+
+          <div id="ventureSummaryBox" class="meta" style="margin-top:10px;"></div>
+
+          <div class="progress-wrap">
+            <div class="progress-header">
+              <span id="progressLabel">Idea Progress: 0 of 6 Milestones Completed</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Idea-Specific Milestones -->
+        <div class="card">
+          <h3>Milestones for <span id="milestoneIdeaTitle">This Business</span></h3>
+          <p class="meta" style="margin-top:2px;">Tracked specifically for this business idea. Logging customers and revenue below will also auto-complete your sales milestones.</p>
+          <div id="milestoneGrid" class="milestone-grid"></div>
+        </div>
+
+        <!-- 3. Idea-Specific Customers & Money Earned Log -->
+        <div class="card">
+          <h3>Customers &amp; Earnings Log &mdash; <span id="salesIdeaTitle">This Business</span></h3>
+          <p class="meta" style="margin-top:2px;">Record every customer you land and how much money you made for this specific idea.</p>
+
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-label">Customers Landed</div>
+              <div class="kpi-value" id="kpiCustomers">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Money Made</div>
+              <div class="kpi-value" id="kpiRevenue">$0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Avg Per Customer</div>
+              <div class="kpi-value" id="kpiAvgSale">$0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">$100 Club Goal</div>
+              <div class="kpi-value" id="kpiGoalStatus">$100 to go</div>
+            </div>
+          </div>
+
+          <form class="sale-add-form" onsubmit="addIdeaSale(event)">
+            <input id="saleNoteInput" type="text" required placeholder="Customer or job note (e.g., Mrs. Patel - Porch Wi-Fi setup)" />
+            <input id="saleCustomersInput" type="number" min="1" step="1" value="1" required placeholder="Customers (e.g. 1)" />
+            <input id="saleAmountInput" type="number" min="1" step="1" required placeholder="Money made $ (e.g. 30)" />
+            <button type="submit" class="primary">+ Log Sale</button>
+          </form>
+
+          <div id="salesList" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- 4. Idea-Specific To-Do Steps -->
+        <div class="card">
+          <h3>Action Steps for <span id="tasksIdeaTitle">This Business</span></h3>
+          <p class="meta" style="margin-top:2px;">Keep track of supplies, flyers, and next steps just for this idea.</p>
+
+          <form class="task-add-form" onsubmit="addIdeaTask(event)">
+            <input id="newTaskText" type="text" required placeholder="e.g., Print 25 flyers and drop on Oak Street porches" />
+            <button type="submit">+ Add Step</button>
+          </form>
+
+          <div id="customTaskList" style="margin-top:12px;"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      locations: [],
+      selected_location: "",
+      ideas: [],
+      all_ideas: [],
+      saved_idea_ids: [],
+    };
+    let activeIdeaId = "";
+
+    const IDEA_MILESTONE_DEFS = [
+      {
+        key: "selected_idea",
+        step: "Step 1",
+        title: "Idea Selected & Scoped",
+        description: "Chose this business idea and reviewed its startup budget and neighborhood fit.",
+      },
+      {
+        key: "talked_5",
+        step: "Step 2",
+        title: "Talked to 5 Potential Customers",
+        description: "Asked 5 neighbors or locals if they have this problem and confirmed pricing.",
+      },
+      {
+        key: "promo_ready",
+        step: "Step 3",
+        title: "Flyers / Promo Shared",
+        description: "Downloaded the PNG flyer or posted your 3-sentence pitch to get local leads.",
+      },
+      {
+        key: "first_customer",
+        step: "Step 4",
+        title: "Got First Paying Customer",
+        description: "Landed and completed your very first paid job or order for this business.",
+      },
+      {
+        key: "made_20",
+        step: "Step 5",
+        title: "Made $20+ Profit",
+        description: "Earned at least $20 in real customer revenue from this venture.",
+      },
+      {
+        key: "made_100",
+        step: "Step 6",
+        title: "Made $100+ Revenue",
+        description: "Crossed $100 in total money earned from this business idea.",
+      },
+    ];
+
+    function syncSidebar() {
+      const frame = document.getElementById("sidebarFrame");
+      if (frame && frame.contentWindow && state.selected_location) {
+        frame.contentWindow.postMessage(
+          {
+            type: "patch:stateSynced",
+            count: (state.saved_idea_ids || []).length,
+            locations: state.locations,
+            selected_location: state.selected_location,
+          },
+          "*"
+        );
+      }
+    }
+
+    async function loadState(locationOverride = null) {
+      const savedLoc = locationOverride || localStorage.getItem("patch_selected_location");
+      const query = savedLoc ? `?location=${encodeURIComponent(savedLoc)}` : "";
+      const res = await fetch(`/api/state${query}`);
+      state = await res.json();
+      localStorage.setItem("patch_selected_location", state.selected_location);
+
+      syncSidebar();
+      populateVentureSelect();
+      renderIdeaWorkspace();
+    }
+
+    function getAvailableVentures() {
+      const savedSet = new Set(state.saved_idea_ids || []);
+      const savedIdeas = (state.all_ideas || []).filter((i) => savedSet.has(i.id));
+      const localIdeas = (state.ideas || []).filter((i) => !savedSet.has(i.id));
+      return [...savedIdeas, ...localIdeas];
+    }
+
+    function populateVentureSelect() {
+      const select = document.getElementById("activeVentureSelect");
+      const ventures = getAvailableVentures();
+      const storedActive = localStorage.getItem("patch_active_milestone_idea");
+
+      if (!ventures.length) {
+        select.innerHTML = `<option value="">No ideas available yet — bookmark one in Discover</option>`;
+        activeIdeaId = "";
+        return;
+      }
+
+      if (storedActive && ventures.some((v) => v.id === storedActive)) {
+        activeIdeaId = storedActive;
+      } else if (!activeIdeaId || !ventures.some((v) => v.id === activeIdeaId)) {
+        activeIdeaId = ventures[0].id;
+      }
+
+      const savedSet = new Set(state.saved_idea_ids || []);
+      select.innerHTML = ventures
+        .map((v) => {
+          const prefix = savedSet.has(v.id) ? "[Saved] " : "";
+          return `<option value="${escapeHtml(v.id)}" ${v.id === activeIdeaId ? "selected" : ""}>${escapeHtml(prefix + v.title)} (${escapeHtml(v.location)})</option>`;
+        })
+        .join("");
+    }
+
+    function onVentureChange() {
+      activeIdeaId = document.getElementById("activeVentureSelect").value;
+      localStorage.setItem("patch_active_milestone_idea", activeIdeaId);
+      renderIdeaWorkspace();
+    }
+
+    function getActiveVenture() {
+      return getAvailableVentures().find((v) => v.id === activeIdeaId) || null;
+    }
+
+    function getIdeaTrackerStorageKey() {
+      return `patch_idea_tracker_v2_${activeIdeaId || "default"}`;
+    }
+
+    function loadIdeaTracker() {
+      const isSaved = (state.saved_idea_ids || []).includes(activeIdeaId);
+      try {
+        const raw = JSON.parse(localStorage.getItem(getIdeaTrackerStorageKey()) || "null");
+        if (raw && typeof raw === "object") {
+          return {
+            completedMilestones: Array.isArray(raw.completedMilestones) ? raw.completedMilestones : (isSaved ? ["selected_idea"] : []),
+            sales: Array.isArray(raw.sales) ? raw.sales : [],
+            tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+          };
+        }
+      } catch {}
+
+      return {
+        completedMilestones: isSaved ? ["selected_idea"] : [],
+        sales: [],
+        tasks: [
+          { id: "t-1", text: "Gather starter supplies within budget", done: false },
+          { id: "t-2", text: "Download promotional flyer & share with 5 neighbors", done: false },
+        ],
+      };
+    }
+
+    function saveIdeaTracker(tracker) {
+      localStorage.setItem(getIdeaTrackerStorageKey(), JSON.stringify(tracker));
+    }
+
+    function renderIdeaWorkspace() {
+      const venture = getActiveVenture();
+      const summaryBox = document.getElementById("ventureSummaryBox");
+      const titleText = venture ? venture.title : "This Business";
+
+      document.getElementById("milestoneIdeaTitle").textContent = titleText;
+      document.getElementById("salesIdeaTitle").textContent = titleText;
+      document.getElementById("tasksIdeaTitle").textContent = titleText;
+
+      if (!venture) {
+        summaryBox.innerHTML = `Bookmark any business idea in <a href="/discover.html">Discover</a> to start tracking its milestones.`;
+      } else {
+        summaryBox.innerHTML = `<strong>Plan:</strong> ${escapeHtml(venture.summary)} &bull; <strong>Startup Budget:</strong> ${escapeHtml(venture.estimated_cost)}`;
+      }
+
+      const tracker = loadIdeaTracker();
+      const totalCustomers = tracker.sales.reduce((sum, s) => sum + (Number(s.customers) || 1), 0);
+      const totalEarned = tracker.sales.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+
+      // Auto-sync revenue & customer milestones for this specific idea
+      const doneSet = new Set(tracker.completedMilestones);
+      let changed = false;
+      if (totalCustomers >= 1 && !doneSet.has("first_customer")) {
+        doneSet.add("first_customer");
+        changed = true;
+      }
+      if (totalEarned >= 20 && !doneSet.has("made_20")) {
+        doneSet.add("made_20");
+        changed = true;
+      }
+      if (totalEarned >= 100 && !doneSet.has("made_100")) {
+        doneSet.add("made_100");
+        changed = true;
+      }
+      if (changed) {
+        tracker.completedMilestones = Array.from(doneSet);
+        saveIdeaTracker(tracker);
+      }
+
+      // 1. Progress Bar
+      const totalMilestones = IDEA_MILESTONE_DEFS.length;
+      const doneCount = IDEA_MILESTONE_DEFS.filter((m) => doneSet.has(m.key)).length;
+      const pct = Math.round((doneCount / totalMilestones) * 100);
+
+      document.getElementById("progressLabel").textContent =
+        `${titleText}: ${doneCount} of ${totalMilestones} Milestones Completed`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      // 2. Render Milestone Cards
+      document.getElementById("milestoneGrid").innerHTML = IDEA_MILESTONE_DEFS.map((m) => {
+        const isDone = doneSet.has(m.key);
+        return `
+          <div class="milestone-card ${isDone ? "completed" : ""}">
+            <div class="milestone-top">
+              <div>
+                <span class="step-pill">${escapeHtml(m.step)}</span>
+                <h3>${escapeHtml(m.title)}</h3>
+              </div>
+              <button
+                type="button"
+                class="milestone-check-btn ${isDone ? "primary" : ""}"
+                onclick="toggleIdeaMilestone('${escapeHtml(m.key)}')"
+              >
+                ${isDone ? "&#10003; Done" : "Mark Done"}
+              </button>
+            </div>
+            <p class="meta" style="margin:0;">${escapeHtml(m.description)}</p>
+          </div>
+        `;
+      }).join("");
+
+      // 3. Render Customers & Earnings KPIs + Log
+      const avgSale = totalCustomers > 0 ? Math.round(totalEarned / totalCustomers) : 0;
+      const remaining = Math.max(0, 100 - totalEarned);
+
+      document.getElementById("kpiCustomers").textContent = String(totalCustomers);
+      document.getElementById("kpiRevenue").textContent = `$${totalEarned}`;
+      document.getElementById("kpiAvgSale").textContent = `$${avgSale}`;
+      document.getElementById("kpiGoalStatus").textContent =
+        remaining === 0 ? "Goal Hit! ($100+)" : `$${remaining} to go`;
+
+      const salesListEl = document.getElementById("salesList");
+      if (!tracker.sales.length) {
+        salesListEl.innerHTML = `<p class="meta">No customers or sales logged for <strong>${escapeHtml(titleText)}</strong> yet. Log your first customer above!</p>`;
+      } else {
+        salesListEl.innerHTML = tracker.sales
+          .map(
+            (s) => `
+              <div class="sale-row">
+                <div>
+                  <strong>${escapeHtml(s.note)}</strong>
+                  <span class="money-pill">+$${Number(s.amount)} &bull; ${Number(s.customers)} customer(s)</span>
+                  <div class="meta" style="margin-top:2px;">Logged ${escapeHtml(s.date || "Today")}</div>
+                </div>
+                <button type="button" onclick="deleteIdeaSale('${escapeHtml(s.id)}')" style="padding:4px 9px; font-size:0.78rem;">Remove</button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      // 4. Render Idea To-Do Steps
+      const taskListEl = document.getElementById("customTaskList");
+      if (!tracker.tasks.length) {
+        taskListEl.innerHTML = `<p class="meta">No action steps added for this idea yet.</p>`;
+      } else {
+        taskListEl.innerHTML = tracker.tasks
+          .map(
+            (t) => `
+              <div class="task-row ${t.done ? "done" : ""}">
+                <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; font-weight:500;">
+                  <input
+                    type="checkbox"
+                    style="width:auto;"
+                    ${t.done ? "checked" : ""}
+                    onchange="toggleIdeaTask('${escapeHtml(t.id)}')"
+                  />
+                  <span>${escapeHtml(t.text)}</span>
+                </label>
+                <button type="button" onclick="deleteIdeaTask('${escapeHtml(t.id)}')" style="padding:4px 9px; font-size:0.78rem;">Remove</button>
+              </div>
+            `
+          )
+          .join("");
+      }
+    }
+
+    function toggleIdeaMilestone(key) {
+      const tracker = loadIdeaTracker();
+      const set = new Set(tracker.completedMilestones);
+      if (set.has(key)) {
+        set.delete(key);
+      } else {
+        set.add(key);
+      }
+      tracker.completedMilestones = Array.from(set);
+      saveIdeaTracker(tracker);
+      renderIdeaWorkspace();
+    }
+
+    function addIdeaSale(event) {
+      event.preventDefault();
+      const noteInput = document.getElementById("saleNoteInput");
+      const custInput = document.getElementById("saleCustomersInput");
+      const amtInput = document.getElementById("saleAmountInput");
+
+      const note = noteInput.value.trim();
+      const customers = Math.max(1, parseInt(custInput.value, 10) || 1);
+      const amount = Math.max(1, Number(amtInput.value) || 0);
+      if (!note || !amount) return;
+
+      const tracker = loadIdeaTracker();
+      tracker.sales.unshift({
+        id: `sale-${Date.now()}`,
+        note,
+        customers,
+        amount,
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      });
+      saveIdeaTracker(tracker);
+
+      noteInput.value = "";
+      custInput.value = "1";
+      amtInput.value = "";
+      renderIdeaWorkspace();
+    }
+
+    function deleteIdeaSale(saleId) {
+      const tracker = loadIdeaTracker();
+      tracker.sales = tracker.sales.filter((s) => s.id !== saleId);
+      saveIdeaTracker(tracker);
+      renderIdeaWorkspace();
+    }
+
+    function addIdeaTask(event) {
+      event.preventDefault();
+      const textInput = document.getElementById("newTaskText");
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const tracker = loadIdeaTracker();
+      tracker.tasks.push({
+        id: `t-${Date.now()}`,
+        text,
+        done: false,
+      });
+      saveIdeaTracker(tracker);
+      textInput.value = "";
+      renderIdeaWorkspace();
+    }
+
+    function toggleIdeaTask(taskId) {
+      const tracker = loadIdeaTracker();
+      const target = tracker.tasks.find((t) => t.id === taskId);
+      if (target) {
+        target.done = !target.done;
+        saveIdeaTracker(tracker);
+        renderIdeaWorkspace();
+      }
+    }
+
+    function deleteIdeaTask(taskId) {
+      const tracker = loadIdeaTracker();
+      tracker.tasks = tracker.tasks.filter((t) => t.id !== taskId);
+      saveIdeaTracker(tracker);
+      renderIdeaWorkspace();
+    }
+
+    function openVentureInChatbot() {
+      const venture = getActiveVenture();
+      if (!venture) {
+        window.location.href = "/eval.html";
+        return;
+      }
+      const tracker = loadIdeaTracker();
+      const totalEarned = tracker.sales.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+      const totalCustomers = tracker.sales.reduce((sum, s) => sum + (Number(s.customers) || 1), 0);
+
+      const params = new URLSearchParams({
+        location: venture.location || state.selected_location,
+        idea: venture.title,
+        summary: `${venture.summary} (Current progress: ${totalCustomers} customer(s) landed, $${totalEarned} earned so far.)`,
+        problem: venture.solves_problem || "",
+        cost: venture.estimated_cost || "",
+        autorun: "1",
+      });
+      window.location.href = `/eval.html?${params.toString()}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "patch:locationChanged") {
+        loadState(event.data.location);
+      }
+    });
+
+    loadState();
+  </script>
+  <script src="/map-picker.js?v=16"></script>
+</body>
+</html>

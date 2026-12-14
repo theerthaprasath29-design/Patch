@@ -24,6 +24,55 @@ NO_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
 
 app = FastAPI(title="Patch — Real Community Problems & Local Business Ideas")
 
+STANDARD_CATEGORIES = [
+    "Local & Personal Services",
+    "Digital Marketing & Media",
+    "Retail & E-Commerce",
+    "Education & Coaching",
+    "Sports & Entertainment",
+    "Finance & Accounting",
+    "Tech, AI & Sustainability",
+]
+
+LEGACY_CATEGORY_MAP = {
+    "local & personal services": "Local & Personal Services",
+    "digital marketing & media": "Digital Marketing & Media",
+    "retail & e-commerce": "Retail & E-Commerce",
+    "education & coaching": "Education & Coaching",
+    "sports & entertainment": "Sports & Entertainment",
+    "finance & accounting": "Finance & Accounting",
+    "tech, ai & sustainability": "Tech, AI & Sustainability",
+    "yard & home": "Local & Personal Services",
+    "pet care": "Local & Personal Services",
+    "retail & local services": "Local & Personal Services",
+    "food & hospitality": "Local & Personal Services",
+    "transit & mobility": "Local & Personal Services",
+    "community & civic": "Local & Personal Services",
+    "local side hustles": "Local & Personal Services",
+    "neighborhood fixes": "Local & Personal Services",
+    "rides & getting around": "Local & Personal Services",
+    "helping local shops": "Digital Marketing & Media",
+    "local business saas": "Digital Marketing & Media",
+    "buying & selling": "Retail & E-Commerce",
+    "marketplace": "Retail & E-Commerce",
+    "school & tutoring": "Education & Coaching",
+    "education & youth": "Education & Coaching",
+    "sports & gear": "Sports & Entertainment",
+    "outdoors & recreation": "Sports & Entertainment",
+    "local events & hangouts": "Sports & Entertainment",
+    "community directory": "Sports & Entertainment",
+    "tech help": "Tech, AI & Sustainability",
+    "tech & software": "Tech, AI & Sustainability",
+    "civic tech": "Tech, AI & Sustainability",
+}
+
+
+def normalize_category(raw: Optional[str]) -> str:
+    clean = (raw or "").strip()
+    if clean in STANDARD_CATEGORIES:
+        return clean
+    return LEGACY_CATEGORY_MAP.get(clean.lower(), "Local & Personal Services")
+
 
 DEFAULT_DATA = {
     "locations": [
@@ -36,96 +85,96 @@ DEFAULT_DATA = {
         {
             "id": "prob-1",
             "location": "Austin, TX",
-            "title": "Residents struggle to find open public library study rooms and rec-center slots without checking 10 separate pages",
-            "description": "Austin public branch calendars are fragmented across clunky pages with no cancellation alerts when a room opens up.",
-            "category": "Community & Civic",
+            "title": "Seniors and busy families struggle to find patient, affordable help setting up smart TVs, Wi-Fi, and new phones",
+            "description": "Big-box tech support visits cost over $120 and take weeks to book just to fix a router or set up a tablet.",
+            "category": "Tech, AI & Sustainability",
             "votes": 24,
             "source": "r/Austin Community Discussion",
-            "source_url": "https://www.reddit.com/r/Austin/search/?q=library+room+booking+website",
+            "source_url": "https://www.reddit.com/r/Austin/search/?q=senior+tech+help+wifi+setup",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Build a unified room/court availability aggregator or neighborhood coworking pass.",
-            "tech_stack": "Web App + SMS Alerts",
+            "software_angle": "Offer a $30/hr weekend 'PorchTech' home setup and Wi-Fi troubleshooting service for neighbors.",
+            "tech_stack": "Printed neighborhood flyers + basic toolkit",
             "software_fit_score": 9,
             "replies": [],
         },
         {
             "id": "prob-2",
             "location": "Austin, TX",
-            "title": "Independent neighborhood cafes and food trucks have outdated hours and sold-out menu items",
-            "description": "Customers show up to closed food trucks or sold-out specials because small owners hate logging into multiple dashboards.",
-            "category": "Food & Hospitality",
+            "title": "Homeowners want reliable curbside trash-bin washing and quick weekend yard tidy-ups without monthly contracts",
+            "description": "Austin heat makes outdoor trash cans smell fast, and most lawn companies refuse small one-off weekend jobs.",
+            "category": "Local & Personal Services",
             "votes": 19,
-            "source": "r/Austin Food & Local Business Thread",
-            "source_url": "https://www.reddit.com/r/Austin/search/?q=food+truck+hours+outdated+online",
+            "source": "r/Austin Neighborhood Thread",
+            "source_url": "https://www.reddit.com/r/Austin/search/?q=trash+can+cleaning+yard+help",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Offer a one-tap SMS status updater or shared neighborhood commissary/pop-up hub.",
-            "tech_stack": "SMS Webhook + Live Status Page",
+            "software_angle": "Run a $20/house Saturday morning trash-bin wash and branch cleanup route on your street.",
+            "tech_stack": "Hose, eco-soap + door hangers",
             "software_fit_score": 10,
             "replies": [],
         },
         {
             "id": "prob-3",
             "location": "Chicago, IL",
-            "title": "Commuters want hyper-local ghost-bus and delayed-train alerts before walking to CTA stops in winter",
-            "description": "Standard transit boards often show scheduled times rather than whether a bus has actually left the terminal.",
-            "category": "Transit & Mobility",
+            "title": "Parents with busy work schedules need trustworthy neighborhood dog walkers and snow-shoveling help",
+            "description": "App-based pet sitters charge high fees, and elderly neighbors need dependable teens to clear sidewalks right after snowfall.",
+            "category": "Local & Personal Services",
             "votes": 31,
-            "source": "r/chicago Transit Discussion",
-            "source_url": "https://www.reddit.com/r/chicago/search/?q=ghost+bus+tracker+alert",
+            "source": "r/chicago Neighborhood Discussion",
+            "source_url": "https://www.reddit.com/r/chicago/search/?q=dog+walker+snow+shoveling+neighborhood",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Use the public CTA Bus Tracker API to detect stalled vehicles or run a warm coffee-cart kiosk at major transfer hubs.",
-            "tech_stack": "Python + CTA API / Pop-up Kiosk",
+            "software_angle": "Start an after-school dog-walking and winter sidewalk-clearing subscription for 8–10 families on your block.",
+            "tech_stack": "Snow shovel + leashes + parent text schedule",
             "software_fit_score": 10,
             "replies": [],
         },
         {
             "id": "prob-4",
             "location": "Chicago, IL",
-            "title": "High school and college students lack accessible after-school tutoring and quiet late-night study spaces",
-            "description": "Information on free neighborhood homework help is scattered, and most cafes close before 8 PM.",
-            "category": "Education & Youth",
+            "title": "Elementary and middle school parents want affordable 1-on-1 after-school homework tutoring",
+            "description": "Private tutoring centers charge $75+/hour, while younger kids focus better with relatable high school mentors.",
+            "category": "Education & Coaching",
             "votes": 22,
             "source": "r/chicago Education & Youth Thread",
-            "source_url": "https://www.reddit.com/r/chicago/search/?q=free+tutoring+library+students",
+            "source_url": "https://www.reddit.com/r/chicago/search/?q=after+school+tutoring+students",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Launch a searchable tutoring directory or a late-night student study cafe & peer tutoring club.",
-            "tech_stack": "Directory + Local Study Membership",
+            "software_angle": "Host $25/hour library homework and math study sessions for younger neighborhood kids.",
+            "tech_stack": "Study worksheets + local library table",
             "software_fit_score": 9,
             "replies": [],
         },
         {
             "id": "prob-5",
             "location": "Denver, CO",
-            "title": "Hikers and dog owners lack real-time trailhead parking fullness and weekend gear rental options",
-            "description": "Drivers waste 45 minutes driving to foothills trailheads only to find full lots or forgotten microspikes.",
-            "category": "Outdoors & Recreation",
+            "title": "Parents spend hundreds every season on kids' cleats, skis, and bikes that get outgrown in months",
+            "description": "Youth sports and outdoor gear piles up in garages while families dread buying brand-new equipment every semester.",
+            "category": "Sports & Entertainment",
             "votes": 27,
-            "source": "r/Denver Outdoors Thread",
-            "source_url": "https://www.reddit.com/r/Denver/search/?q=trailhead+parking+full+status",
+            "source": "r/Denver Family & Outdoors Thread",
+            "source_url": "https://www.reddit.com/r/Denver/search/?q=youth+sports+gear+swap+used",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Crowdsourced trailhead lot check-in app paired with weekend trailhead shuttle or locker rentals.",
-            "tech_stack": "Mobile PWA + Geolocation",
+            "software_angle": "Organize a weekend youth sports gear swap & basic bike tune-up pop-up at local parks.",
+            "tech_stack": "Bike pump, basic tools + folding table",
             "software_fit_score": 9,
             "replies": [],
         },
         {
             "id": "prob-6",
             "location": "Seattle, WA",
-            "title": "Neighborhood restaurants and shops lose customers to broken mobile menus and slow local delivery",
-            "description": "Many local spots still upload multi-megabyte PDF menus that break on phones or pay steep third-party delivery commissions.",
-            "category": "Retail & Local Services",
+            "title": "Independent neighborhood cafes and shops struggle to keep up with Instagram Reels and local promotion",
+            "description": "Small family-owned shops are too busy running the register to film short videos or make fresh window flyers.",
+            "category": "Digital Marketing & Media",
             "votes": 18,
             "source": "r/Seattle Small Business Thread",
-            "source_url": "https://www.reddit.com/r/Seattle/search/?q=restaurant+pdf+menu+website",
+            "source_url": "https://www.reddit.com/r/Seattle/search/?q=small+business+social+media+help",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Instant mobile menu + QR setup service or neighborhood bike-courier co-op for independent shops.",
-            "tech_stack": "Web Menu Builder + Local Courier",
+            "software_angle": "Offer a $75/month '4 Short Videos' starter package filmed on your phone after school.",
+            "tech_stack": "Smartphone camera + CapCut",
             "software_fit_score": 9,
             "replies": [],
         },
@@ -134,12 +183,12 @@ DEFAULT_DATA = {
         {
             "id": "idea-1",
             "location": "Austin, TX",
-            "category": "Community & Civic",
-            "title": "Austin Open-Room & Court Cancellation Alert Bot",
-            "summary": "Aggregate public library study room and city court calendars into one search page with instant cancellation alerts.",
-            "estimated_cost": "$0–$15/mo",
-            "target_student_fit": "Student founder or developer familiar with lightweight web tools",
-            "solves_problem": "Residents struggle to find open public library study rooms and rec-center slots without checking 10 separate pages",
+            "category": "Tech, AI & Sustainability",
+            "title": "PorchTech — Weekend Wi-Fi, Smart TV & Phone Setup",
+            "summary": "Help seniors and busy families set up new phones, printers, and smart TVs for $30/hour on weekends—starting with flyers in your neighborhood.",
+            "estimated_cost": "$15–$25 (printed flyers)",
+            "target_student_fit": "Patient high schooler who knows how to set up phones and Wi-Fi",
+            "solves_problem": "Seniors and busy families struggle to find patient, affordable help setting up smart TVs, Wi-Fi, and new phones",
             "is_static_seed": True,
             "sources": ["r/Austin Community Discussion"],
             "helpful_count": 14,
@@ -148,54 +197,54 @@ DEFAULT_DATA = {
         {
             "id": "idea-2",
             "location": "Austin, TX",
-            "category": "Food & Hospitality",
-            "title": "Text-to-Web Live Status & Pop-Up Schedule for Food Trucks",
-            "summary": "Let local owners text a single keyword to update their live open/closed status and sold-out items across Google and social links.",
-            "estimated_cost": "$0–$20/mo",
-            "target_student_fit": "Builder interested in local hospitality & food trucks",
-            "solves_problem": "Independent neighborhood cafes and food trucks have outdated hours and sold-out menu items",
+            "category": "Local & Personal Services",
+            "title": "Saturday Curbside Bin Wash & Yard Tidy",
+            "summary": "Charge $20 per house to scrub and deodorize smelly outdoor trash bins and bag fallen branches on Saturday mornings.",
+            "estimated_cost": "$20–$40 (brush, eco-soap, flyers)",
+            "target_student_fit": "High school founder looking for fast weekend cash",
+            "solves_problem": "Homeowners want reliable curbside trash-bin washing and quick weekend yard tidy-ups without monthly contracts",
             "is_static_seed": True,
-            "sources": ["r/Austin Food & Local Business Thread"],
+            "sources": ["r/Austin Neighborhood Thread"],
             "helpful_count": 11,
             "not_helpful_count": 2,
         },
         {
             "id": "idea-3",
             "location": "Chicago, IL",
-            "category": "Transit & Mobility",
-            "title": "CTA Real-Departure Commute Ping & Warm-Up Kiosk",
-            "summary": "Monitor live CTA GPS telemetry to alert riders only when a bus physically departs the terminal rather than relying on static schedules.",
-            "estimated_cost": "$0–$10/mo",
-            "target_student_fit": "Student builder comfortable with APIs or campus transit tools",
-            "solves_problem": "Commuters want hyper-local ghost-bus and delayed-train alerts before walking to CTA stops in winter",
+            "category": "Local & Personal Services",
+            "title": "After-School Dog Walk & Snow Shovel Club",
+            "summary": "Offer daily 3:30 PM dog walks ($15/walk) and guaranteed morning snow shoveling for neighbors within 4 blocks of your house.",
+            "estimated_cost": "$15–$30 (snow shovel + extra leashes)",
+            "target_student_fit": "Reliable student who walks home through the neighborhood",
+            "solves_problem": "Parents with busy work schedules need trustworthy neighborhood dog walkers and snow-shoveling help",
             "is_static_seed": True,
-            "sources": ["r/chicago Transit Discussion"],
+            "sources": ["r/chicago Neighborhood Discussion"],
             "helpful_count": 18,
             "not_helpful_count": 0,
         },
         {
             "id": "idea-4",
             "location": "Denver, CO",
-            "category": "Outdoors & Recreation",
-            "title": "TrailLot Live — Crowdsourced Trailhead Parking & Gear Drop",
-            "summary": "A zero-signup mobile web app where arriving hikers tap one button to broadcast real-time lot capacity for popular foothills trailheads.",
-            "estimated_cost": "$0–$15/mo",
-            "target_student_fit": "Outdoor-focused student entrepreneur",
-            "solves_problem": "Hikers and dog owners lack real-time trailhead parking fullness and weekend gear rental options",
+            "category": "Sports & Entertainment",
+            "title": "CleatCycle — Weekend Sports Gear Swap & Bike Tune-Up",
+            "summary": "Buy, trade, or consign outgrown kids' cleats and offer $20 basic bike tire/chain tune-ups outside weekend youth games.",
+            "estimated_cost": "$30–$60 (bike pump, chain lube, table)",
+            "target_student_fit": "Student athlete or bike enthusiast",
+            "solves_problem": "Parents spend hundreds every season on kids' cleats, skis, and bikes that get outgrown in months",
             "is_static_seed": True,
-            "sources": ["r/Denver Outdoors Thread"],
+            "sources": ["r/Denver Family & Outdoors Thread"],
             "helpful_count": 15,
             "not_helpful_count": 1,
         },
         {
             "id": "idea-5",
             "location": "Seattle, WA",
-            "category": "Retail & Local Services",
-            "title": "1-Click Mobile Menu & Neighborhood QR Setup Service",
-            "summary": "Turn clunky restaurant PDFs into fast mobile pages with custom table QR stands for independent cafes and shops.",
-            "estimated_cost": "$0–$25/mo",
-            "target_student_fit": "Hands-on student entrepreneur working directly with local shops",
-            "solves_problem": "Neighborhood restaurants and shops lose customers to broken mobile menus and slow local delivery",
+            "category": "Digital Marketing & Media",
+            "title": "Main Street Reels — Short Video Packs for Local Cafes",
+            "summary": "Visit 10 local cafes and bakeries after school and offer to film and edit 4 Instagram/TikTok videos a month for $75.",
+            "estimated_cost": "$0 (phone + free CapCut app)",
+            "target_student_fit": "Creative student who enjoys filming short videos",
+            "solves_problem": "Independent neighborhood cafes and shops struggle to keep up with Instagram Reels and local promotion",
             "is_static_seed": True,
             "sources": ["r/Seattle Small Business Thread"],
             "helpful_count": 12,
@@ -204,6 +253,85 @@ DEFAULT_DATA = {
     ],
     "saved_idea_ids": ["idea-1"],
     "ratings": {},
+    "users": [],
+    "cofounder_posts": [
+        {
+            "id": "cf-1",
+            "location": "Austin, TX",
+            "author_name": "Maya R. (11th Grade)",
+            "idea_title": "PorchTech — Weekend Wi-Fi, Smart TV & Phone Setup",
+            "skills": ["Tech Setup", "Patient with Seniors"],
+            "looking_for": ["Graphic Design", "Flyer Distribution"],
+            "note": "We visit local seniors and busy families on weekends to set up smart TVs, printers, and Wi-Fi routers for $30/hr—way cheaper and friendlier than big-box tech support.\n\nRole Split: Already have 2 neighbors booked for Saturday—looking for someone to design clean door hangers and split routes!",
+            "created_at": "2026-12-10",
+        },
+        {
+            "id": "cf-2",
+            "location": "Chicago, IL",
+            "author_name": "Devon B. (12th Grade)",
+            "idea_title": "After-School Dog Walk & Snow Shovel Club",
+            "skills": ["Good with Pets", "Early Riser"],
+            "looking_for": ["Parent Outreach", "Scheduling"],
+            "note": "A reliable after-school dog walking ($15/walk) and early-morning snow shoveling route for busy families within 4 blocks of Lincoln Park.\n\nRole Split: Looking for a classmate to help manage our shared Google Calendar, parent texts, and split afternoon routes.",
+            "created_at": "2026-12-11",
+        },
+    ],
+    "achievements": [
+        {
+            "id": "ach-1",
+            "user_email": "guest",
+            "badge_key": "first_saved",
+            "title": "Idea Scout",
+            "description": "Bookmarked your first local business idea on Patch.",
+            "unlocked": True,
+            "unlocked_at": "2026-12-10",
+        },
+        {
+            "id": "ach-2",
+            "user_email": "guest",
+            "badge_key": "talked_5",
+            "title": "Neighborhood Listener",
+            "description": "Talked to 5 neighbors about a problem they want solved.",
+            "unlocked": False,
+            "unlocked_at": None,
+        },
+        {
+            "id": "ach-3",
+            "user_email": "guest",
+            "badge_key": "printed_flyers",
+            "title": "Street Team Ready",
+            "description": "Generated and printed your first weekend neighborhood flyers.",
+            "unlocked": False,
+            "unlocked_at": None,
+        },
+        {
+            "id": "ach-4",
+            "user_email": "guest",
+            "badge_key": "first_20",
+            "title": "First $20 Earned",
+            "description": "Completed your first paid customer job in your neighborhood.",
+            "unlocked": False,
+            "unlocked_at": None,
+        },
+        {
+            "id": "ach-5",
+            "user_email": "guest",
+            "badge_key": "first_100",
+            "title": "First $100 Club",
+            "description": "Hit $100 in real customer revenue from your local venture.",
+            "unlocked": False,
+            "unlocked_at": None,
+        },
+        {
+            "id": "ach-6",
+            "user_email": "guest",
+            "badge_key": "teamed_up",
+            "title": "Co-Founder Match",
+            "description": "Posted or teamed up with a student co-founder on Patch.",
+            "unlocked": False,
+            "unlocked_at": None,
+        },
+    ],
 }
 
 
@@ -218,6 +346,7 @@ def load_store() -> dict:
             data["problems"] = [p for p in data.get("problems", []) if p.get("location") not in removed]
             problem_category_map = {}
             for prob in data["problems"]:
+                prob["category"] = normalize_category(prob.get("category"))
                 prob.setdefault("votes", 1)
                 prob.setdefault("replies", [])
                 prob.setdefault("software_solvable", True)
@@ -225,12 +354,16 @@ def load_store() -> dict:
                 prob.setdefault("tech_stack", "")
                 prob.setdefault("software_fit_score", 8)
                 prob.setdefault("source_url", "")
-                problem_category_map[prob.get("title", "")] = prob.get("category", "Local Business")
+                problem_category_map[prob.get("title", "")] = prob["category"]
 
             data["ideas"] = [i for i in data.get("ideas", []) if i.get("location") not in removed]
             for idea in data["ideas"]:
-                if not idea.get("category"):
-                    idea["category"] = problem_category_map.get(idea.get("solves_problem", ""), "Local Business")
+                raw_cat = idea.get("category") or problem_category_map.get(idea.get("solves_problem", ""), "")
+                idea["category"] = normalize_category(raw_cat)
+
+            data.setdefault("users", [])
+            data.setdefault("cofounder_posts", list(DEFAULT_DATA["cofounder_posts"]))
+            data.setdefault("achievements", json.loads(json.dumps(DEFAULT_DATA["achievements"])))
             return data
         except json.JSONDecodeError:
             pass
@@ -247,9 +380,43 @@ def anonymize_label(raw_text: str) -> str:
     return f"ANON-{digest}"
 
 
+def _hash_password(password: str, salt: str) -> str:
+    return hashlib.sha256(f"{salt}:{password}".encode("utf-8")).hexdigest()
+
+
+def _ensure_user_achievements(store: dict, user_email: str) -> list[dict]:
+    email_key = (user_email or "guest").strip().lower() or "guest"
+    all_ach = store.setdefault("achievements", [])
+    user_items = [a for a in all_ach if a.get("user_email") == email_key]
+    if not user_items:
+        for template in DEFAULT_DATA["achievements"]:
+            item = {
+                **template,
+                "id": f"ach-{email_key}-{template['badge_key']}",
+                "user_email": email_key,
+            }
+            all_ach.append(item)
+            user_items.append(item)
+        save_store(store)
+    return user_items
+
+
+# --- Pydantic Models ---
+
+class AuthSignupRequest(BaseModel):
+    name: str = Field(default="", max_length=60)
+    email: str = Field(..., min_length=4, max_length=120)
+    password: str = Field(..., min_length=6, max_length=120)
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., min_length=4, max_length=120)
+    password: str = Field(..., min_length=6, max_length=120)
+
+
 class FeedbackCreate(BaseModel):
     location: str = Field(..., min_length=2, max_length=80)
-    category: str = Field(default="Local Business", min_length=2, max_length=50)
+    category: str = Field(default="Local & Personal Services", min_length=2, max_length=50)
     title: str = Field(..., min_length=4, max_length=140)
     description: str = Field(..., min_length=6, max_length=600)
     contributor_note: Optional[str] = Field(default=None, max_length=100)
@@ -257,7 +424,7 @@ class FeedbackCreate(BaseModel):
 
 class CustomIdeaCreate(BaseModel):
     location: str = Field(..., min_length=2, max_length=80)
-    category: str = Field(default="Custom Venture", min_length=2, max_length=50)
+    category: str = Field(default="Local & Personal Services", min_length=2, max_length=50)
     title: str = Field(..., min_length=3, max_length=140)
     summary: str = Field(..., min_length=3, max_length=1200)
     estimated_cost: str = Field(default="Flexible / Custom", max_length=80)
@@ -307,57 +474,150 @@ class ProblemReplyRequest(BaseModel):
     text: str = Field(..., min_length=2, max_length=400)
 
 
+class LaunchKitRequest(BaseModel):
+    idea_id: Optional[str] = None
+    location: str = Field(..., min_length=2, max_length=80)
+    title: str = Field(..., min_length=2, max_length=160)
+    summary: str = Field(..., min_length=2, max_length=1200)
+    estimated_cost: str = Field(default="$20–$40", max_length=80)
+
+
+class CofounderPostCreate(BaseModel):
+    location: str = Field(..., min_length=2, max_length=80)
+    author_name: str = Field(..., min_length=2, max_length=60)
+    idea_title: str = Field(..., min_length=2, max_length=140)
+    skills: list[str] = Field(default_factory=list, max_length=8)
+    looking_for: list[str] = Field(default_factory=list, max_length=8)
+    note: str = Field(..., min_length=4, max_length=1000)
+
+
+class AchievementToggleRequest(BaseModel):
+    user_email: str = Field(default="guest", max_length=120)
+    badge_key: str = Field(..., min_length=2, max_length=60)
+    unlocked: bool = True
+
+
 # --- HTML Frontend Component Routes ---
+
+def _safe_file_response(primary_name: str, fallback_name: Optional[str] = None) -> FileResponse:
+    target = BASE_DIR / primary_name
+    if not target.exists() and fallback_name:
+        target = BASE_DIR / fallback_name
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"{primary_name} not found in {BASE_DIR}")
+    return FileResponse(target, headers=NO_CACHE)
+
 
 @app.get("/")
 @app.get("/landing.html")
 def serve_landing():
-    return FileResponse(BASE_DIR / "landing.html", headers=NO_CACHE)
+    return _safe_file_response("landing.html")
+
+
+@app.get("/signin.html")
+def serve_signin():
+    return _safe_file_response("signin.html")
+
+
+@app.get("/profile.html")
+def serve_profile():
+    return _safe_file_response("profile.html")
 
 
 @app.get("/discover.html")
 def serve_discover():
-    return FileResponse(BASE_DIR / "index.html", headers=NO_CACHE)
+    return _safe_file_response("index.html")
 
 
 @app.get("/saved.html")
 def serve_saved():
-    return FileResponse(BASE_DIR / "saved.html", headers=NO_CACHE)
+    return _safe_file_response("saved.html")
+
+
+@app.get("/milestones.html")
+def serve_milestones():
+    return _safe_file_response("milestones.html")
 
 
 @app.get("/eval.html")
 def serve_eval():
-    return FileResponse(BASE_DIR / "eval.html", headers=NO_CACHE)
+    return _safe_file_response("eval.html")
 
 
-@app.get("/feedback.html")
+@app.get("/milestones.html")
 def serve_feedback():
-    return FileResponse(BASE_DIR / "feedback.html", headers=NO_CACHE)
+    return _safe_file_response("milestones.html")
 
 
 @app.get("/sidebar.html")
 def serve_sidebar():
-    return FileResponse(BASE_DIR / "sidebar.html", headers=NO_CACHE)
+    return _safe_file_response("sidebar.html")
 
 
 @app.get("/layout.css")
 def serve_layout_styles():
-    return FileResponse(BASE_DIR / "layout.css", headers=NO_CACHE)
+    return _safe_file_response("layout.css")
 
 
 @app.get("/formatting.js")
 def serve_text_formatting():
-    return FileResponse(BASE_DIR / "formatting.js", headers=NO_CACHE)
+    return _safe_file_response("formatting.js")
 
 
 @app.get("/map-picker.js")
 def serve_map_picker():
-    return FileResponse(BASE_DIR / "map-picker.js", headers=NO_CACHE)
+    return _safe_file_response("map-picker.js")
 
 
 @app.get("/landing.js")
 def serve_landing_script():
-    return FileResponse(BASE_DIR / "landing.js", headers=NO_CACHE)
+    return _safe_file_response("landing.js")
+
+
+@app.get("/features.js")
+def serve_features_script():
+    return _safe_file_response("features.js")
+
+
+# --- Auth Endpoints ---
+
+@app.post("/api/auth/signup")
+def auth_signup(payload: AuthSignupRequest):
+    store = load_store()
+    users = store.setdefault("users", [])
+    email_clean = payload.email.strip().lower()
+
+    if any(u.get("email") == email_clean for u in users):
+        raise HTTPException(status_code=400, detail="An account with this email already exists.")
+
+    salt = hashlib.sha256(os.urandom(16)).hexdigest()[:16]
+    display_name = payload.name.strip() or email_clean.split("@")[0]
+    new_user = {
+        "id": f"user-{int(datetime.now(timezone.utc).timestamp() * 1000)}",
+        "name": display_name,
+        "email": email_clean,
+        "salt": salt,
+        "password_hash": _hash_password(payload.password, salt),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    users.append(new_user)
+    _ensure_user_achievements(store, email_clean)
+    save_store(store)
+    return {"status": "ok", "user": {"id": new_user["id"], "name": new_user["name"], "email": new_user["email"]}}
+
+
+@app.post("/api/auth/login")
+def auth_login(payload: AuthLoginRequest):
+    store = load_store()
+    users = store.get("users", [])
+    email_clean = payload.email.strip().lower()
+
+    user = next((u for u in users if u.get("email") == email_clean), None)
+    if not user or _hash_password(payload.password, user.get("salt", "")) != user.get("password_hash"):
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    _ensure_user_achievements(store, email_clean)
+    return {"status": "ok", "user": {"id": user["id"], "name": user["name"], "email": user["email"]}}
 
 
 # --- REST API Endpoints ---
@@ -373,12 +633,17 @@ def get_state(location: Optional[str] = None):
             next_prob_num=len(store["problems"]) + 1,
             next_idea_num=len(store["ideas"]) + 1,
         )
+        for p in seeded_problems:
+            p["category"] = normalize_category(p.get("category"))
+        for i in seeded_ideas:
+            i["category"] = normalize_category(i.get("category"))
         store["problems"].extend(seeded_problems)
         store["ideas"].extend(seeded_ideas)
         save_store(store)
 
     problems = [p for p in store["problems"] if p["location"] == selected_location]
     ideas = [i for i in store["ideas"] if i["location"] == selected_location]
+    cofounders = [c for c in store.get("cofounder_posts", []) if c["location"] == selected_location]
 
     return {
         "locations": store["locations"],
@@ -388,6 +653,7 @@ def get_state(location: Optional[str] = None):
         "saved_idea_ids": store["saved_idea_ids"],
         "all_ideas": store["ideas"],
         "ratings": store["ratings"],
+        "cofounder_posts": cofounders,
         "llm_env_detected": bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")),
     }
 
@@ -404,7 +670,7 @@ def create_and_save_custom_idea(payload: CustomIdeaCreate):
     new_idea = {
         "id": new_id,
         "location": location,
-        "category": payload.category.strip() or "Custom Venture",
+        "category": normalize_category(payload.category),
         "title": payload.title.strip(),
         "summary": payload.summary.strip(),
         "estimated_cost": payload.estimated_cost.strip() or "Flexible / Custom",
@@ -470,6 +736,7 @@ def sync_live_software_problems(payload: SyncProblemsRequest):
         if title_key in existing_titles:
             continue
         existing_titles.add(title_key)
+        prob["category"] = normalize_category(prob.get("category"))
         store["problems"].insert(0, prob)
         added_probs += 1
 
@@ -484,6 +751,7 @@ def sync_live_software_problems(payload: SyncProblemsRequest):
         if i_key in existing_idea_titles:
             continue
         existing_idea_titles.add(i_key)
+        idea["category"] = normalize_category(idea.get("category"))
         store["ideas"].insert(0, idea)
         added_ideas += 1
 
@@ -503,6 +771,7 @@ def submit_feedback(payload: FeedbackCreate):
     if payload.location not in store["locations"]:
         store["locations"].append(payload.location)
 
+    clean_category = normalize_category(payload.category)
     anon_id = anonymize_label(
         f"{payload.title}|{payload.contributor_note or 'anonymous'}|{datetime.now(timezone.utc).isoformat()}"
     )
@@ -512,7 +781,7 @@ def submit_feedback(payload: FeedbackCreate):
         "location": payload.location,
         "title": payload.title.strip(),
         "description": payload.description.strip(),
-        "category": payload.category.strip(),
+        "category": clean_category,
         "votes": 1,
         "source": f"Patch Feedback Form ({anon_id}, anonymized)",
         "source_url": "",
@@ -527,12 +796,13 @@ def submit_feedback(payload: FeedbackCreate):
 
     new_idea = generate_idea_from_feedback(
         location=payload.location,
-        category=payload.category.strip(),
+        category=clean_category,
         title=payload.title.strip(),
         description=payload.description.strip(),
         anon_id=anon_id,
         next_idea_id=f"idea-{len(store['ideas']) + 1}",
     )
+    new_idea["category"] = clean_category
     store["ideas"].insert(0, new_idea)
     save_store(store)
 
@@ -664,6 +934,110 @@ def rate_item(payload: RateRequest):
     store["ratings"][key] = current
     save_store(store)
     return {"item_id": payload.item_id, **current}
+
+
+# --- High School Founder Endpoints ---
+
+@app.post("/api/launch-kit")
+def generate_launch_kit(payload: LaunchKitRequest):
+    """Generates a 'First $100' Weekend Launch Checklist, printable flyer copy, and 3-sentence neighbor pitch."""
+    title = payload.title.strip()
+    location = payload.location.strip()
+    summary = payload.summary.strip()
+    cost = payload.estimated_cost.strip()
+
+    flyer = {
+        "headline": f"NEED HELP WITH {title.upper()}?",
+        "subheadline": f"Reliable, Local High School Student Service in {location}",
+        "bullets": [
+            summary,
+            "Fast weekend & after-school scheduling — no long-term contracts",
+            f"Transparent student rates (Startup kit: {cost})",
+        ],
+        "call_to_action": "Text or Call [Your Number] to book your spot this Saturday!",
+    }
+
+    neighbor_message = (
+        f"Hi neighbors! I'm a local high school student in {location} starting {title} to save for college and gain real business experience. "
+        f"{summary} "
+        f"I have 4 openings this Saturday—reply here or text me if you'd like me to swing by!"
+    )
+
+    checklist = [
+        {"step": "1. Prep Your Kit", "detail": f"Gather basic supplies ({cost}) and ask a parent/guardian to review your pricing and safety boundaries."},
+        {"step": "2. Print 25 Flyers", "detail": "Print half-page flyers at your school or local library and drop them on 25 porches within 3 blocks."},
+        {"step": "3. Post on Nextdoor / Parent Group", "detail": "Have a parent share your 3-sentence intro message in your neighborhood Facebook or Nextdoor group."},
+        {"step": "4. Lock In First 5 Customers", "detail": "Offer your first 3 neighbors a $5 'Founding Neighbor' discount in exchange for a quick review."},
+        {"step": "5. Unlock Your Achievement", "detail": "Check off your milestone on your Patch Profile page after landing your first customer."},
+    ]
+
+    return {
+        "status": "ok",
+        "title": title,
+        "location": location,
+        "flyer": flyer,
+        "neighbor_message": neighbor_message,
+        "checklist": checklist,
+    }
+
+
+@app.get("/api/cofounders")
+def list_cofounders(location: Optional[str] = None):
+    store = load_store()
+    posts = store.get("cofounder_posts", [])
+    if location:
+        posts = [p for p in posts if p.get("location", "").lower() == location.strip().lower()]
+    return {"posts": posts}
+
+
+@app.post("/api/cofounders")
+def create_cofounder_post(payload: CofounderPostCreate):
+    store = load_store()
+    post = {
+        "id": f"cf-{int(datetime.now(timezone.utc).timestamp() * 1000)}",
+        "location": payload.location.strip(),
+        "author_name": payload.author_name.strip(),
+        "idea_title": payload.idea_title.strip(),
+        "skills": [s.strip() for s in payload.skills if s.strip()],
+        "looking_for": [s.strip() for s in payload.looking_for if s.strip()],
+        "note": payload.note.strip(),
+        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    }
+    store.setdefault("cofounder_posts", []).insert(0, post)
+    save_store(store)
+    return {"status": "ok", "post": post}
+
+
+@app.delete("/api/cofounders/{post_id}")
+def delete_cofounder_post(post_id: str):
+    store = load_store()
+    posts = store.get("cofounder_posts", [])
+    updated = [p for p in posts if p.get("id") != post_id]
+    if len(updated) == len(posts):
+        raise HTTPException(status_code=404, detail="Co-founder listing not found")
+    store["cofounder_posts"] = updated
+    save_store(store)
+    return {"status": "ok", "deleted_id": post_id}
+
+
+@app.get("/api/achievements")
+def get_achievements(user_email: str = "guest"):
+    store = load_store()
+    items = _ensure_user_achievements(store, user_email)
+    return {"user_email": user_email, "achievements": items}
+
+
+@app.post("/api/achievements/toggle")
+def toggle_achievement(payload: AchievementToggleRequest):
+    store = load_store()
+    items = _ensure_user_achievements(store, payload.user_email)
+    for item in items:
+        if item["badge_key"] == payload.badge_key:
+            item["unlocked"] = payload.unlocked
+            item["unlocked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d") if payload.unlocked else None
+            save_store(store)
+            return {"status": "ok", "achievements": items}
+    raise HTTPException(status_code=404, detail="Achievement not found")
 
 
 if __name__ == "__main__":

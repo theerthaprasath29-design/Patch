@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Founder Profile &amp; Achievements</title>
+  <script>
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
+    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
+  </script>
+  <style>
+    :root {
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent) 0%, #0ea5e9 100%);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .meta {
+      font-size: 0.84rem;
+      margin: 2px 0 0;
+    }
+
+    .progress-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .ach-card {
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ach-card.unlocked {
+      border-color: #10b981;
+    }
+
+    .ach-card.locked {
+      opacity: 0.78;
+    }
+
+    .ach-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ach-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    .ach-card.unlocked .ach-icon {
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+    }
+
+    .ach-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+    }
+
+    .ach-card.unlocked .ach-badge {
+      color: #10b981;
+    }
+
+    .ach-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+    }
+
+    .ach-card p {
+      margin: 0;
+      font-size: 0.83rem;
+    }
+
+    .saved-row {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .achievements-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="/layout.css?v=16" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=16" allowtransparency="true" title="Patch navigation"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <div class="card">
+          <div class="profile-top">
+            <div class="profile-identity">
+              <div class="avatar-circle" id="profileAvatar">P</div>
+              <div>
+                <h2 style="margin:0; font-size:1.3rem;" id="profileName">Student Founder</h2>
+                <p class="meta" id="profileEmail">Guest session &bull; Sign in to sync across devices</p>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="progress-pill" id="achProgressPill">0 / 6 Unlocked</span>
+              <a href="/signin.html" id="signInLink" style="text-decoration:none;"><button type="button" class="primary">Sign In</button></a>
+              <button type="button" id="signOutBtn" style="display:none;" onclick="signOutUser()">Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 4px; font-size:1.15rem;">Board of Achievements</h2>
+          <p class="meta" style="margin:0;">Check off real-world milestones as you talk to neighbors, print flyers, team up, and earn your first customer dollars.</p>
+          <div class="achievements-grid" id="achievementsGrid">
+            <p class="meta">Loading achievements...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 4px; font-size:1.15rem;">Saved Ventures</h2>
+          <p class="meta" style="margin:0;">Ideas bookmarked to build on weekends.</p>
+          <div id="profileSavedList"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      first_saved: "&#128161;",
+      talked_5: "&#128483;",
+      printed_flyers: "&#128196;",
+      first_20: "&#128181;",
+      first_100: "&#127942;",
+      teamed_up: "&#129309;",
+    };
+
+    function getCurrentUser() {
+      try {
+        return JSON.parse(localStorage.getItem("patch_user") || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function signOutUser() {
+      localStorage.removeItem("patch_user");
+      window.location.href = "/signin.html";
+    }
+
+    async function loadProfile() {
+      const user = getCurrentUser();
+      const email = user && user.email ? user.email : "guest";
+      if (user) {
+        const displayName = user.name || user.email.split("@")[0];
+        document.getElementById("profileName").textContent = displayName;
+        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profileAvatar").textContent = displayName.slice(0, 2).toUpperCase();
+        document.getElementById("signInLink").style.display = "none";
+        document.getElementById("signOutBtn").style.display = "inline-block";
+      }
+
+      const [achRes, stateRes] = await Promise.all([
+        fetch(`/api/achievements?user_email=${encodeURIComponent(email)}`),
+        fetch("/api/state"),
+      ]);
+      const achData = await achRes.json();
+      const stateData = await stateRes.json();
+
+      const frame = document.getElementById("sidebarFrame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          {
+            type: "patch:stateSynced",
+            count: (stateData.saved_idea_ids || []).length,
+            locations: stateData.locations,
+            selected_location: stateData.selected_location,
+          },
+          "*"
+        );
+      }
+
+      renderAchievements(achData.achievements || [], email);
+      renderSaved(stateData.all_ideas || [], stateData.saved_idea_ids || []);
+    }
+
+    function renderAchievements(list, email) {
+      const grid = document.getElementById("achievementsGrid");
+      const unlockedCount = list.filter((a) => a.unlocked).length;
+      document.getElementById("achProgressPill").textContent = `${unlockedCount} / ${list.length} Unlocked`;
+
+      grid.innerHTML = list
+        .map(
+          (a) => `
+            <div class="ach-card ${a.unlocked ? "unlocked" : "locked"}">
+              <div>
+                <div class="ach-head">
+                  <span class="ach-icon">${ICONS[a.badge_key] || "&#9733;"}</span>
+                  <span class="ach-badge">${a.unlocked ? "Unlocked" + (a.unlocked_at ? " • " + a.unlocked_at : "") : "Locked"}</span>
+                </div>
+                <h3>${escapeHtml(a.title)}</h3>
+                <p class="meta">${escapeHtml(a.description)}</p>
+              </div>
+              <button type="button" class="${a.unlocked ? "" : "primary"}" onclick="toggleBadge('${escapeHtml(email)}', '${escapeHtml(a.badge_key)}', ${!a.unlocked})">
+                ${a.unlocked ? "Mark Incomplete" : "Claim Achievement"}
+              </button>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    async function toggleBadge(email, badgeKey, unlockState) {
+      const res = await fetch("/api/achievements/toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_email: email, badge_key: badgeKey, unlocked: unlockState }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        renderAchievements(data.achievements || [], email);
+      }
+    }
+
+    function renderSaved(allIdeas, savedIds) {
+      const container = document.getElementById("profileSavedList");
+      const saved = allIdeas.filter((i) => savedIds.includes(i.id));
+      if (!saved.length) {
+        container.innerHTML = `<p class="meta">No saved ideas yet. Head to <strong>Discover</strong> to bookmark one!</p>`;
+        return;
+      }
+      container.innerHTML = saved
+        .map(
+          (idea) => `
+            <div class="saved-row">
+              <div>
+                <strong>${escapeHtml(idea.title)}</strong>
+                <div class="meta">${escapeHtml(idea.location)} &bull; ${escapeHtml(idea.estimated_cost)}</div>
+              </div>
+              <a href="/saved.html" style="text-decoration:none;"><button type="button">Open in Saved &rarr;</button></a>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    loadProfile();
+  </script>
+  <script src="/map-picker.js?v=16"></script>
+</body>
+</html>

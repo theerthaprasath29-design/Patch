@@ -30,7 +30,7 @@
       line-height: 1.5;
     }
 
-    select, input, button { font-family: inherit; font-size: 0.92rem; }
+    select, input, textarea, button { font-family: inherit; font-size: 0.92rem; }
 
     button {
       cursor: pointer;
@@ -298,6 +298,194 @@
       padding: 7px 10px;
       font-size: 0.86rem;
     }
+
+    /* Profit & Hours Calculator Panel */
+    .calc-panel {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      display: none;
+    }
+    .calc-panel.open {
+      display: block;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .calc-slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .calc-slider-group input[type="range"] {
+      width: 100%;
+    }
+    .calc-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Co-founder Form & Skill Tags */
+    .skill-chip {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      margin-right: 4px;
+      margin-top: 4px;
+    }
+    .cf-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cf-form-grid input,
+    .cf-form-grid textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+
+    /* Full-Screen Venture Overlay */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      overflow-y: auto;
+      background: var(--bg, #ffffff);
+      color: var(--text, #0f172a);
+    }
+    .fullscreen-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg, #ffffff);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .fullscreen-body {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 28px 72px;
+    }
+    .detail-section {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+    }
+    .detail-section h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .metric-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .metric-kpi {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+    .metric-kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    .metric-kpi-val {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .edit-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .edit-form-grid label,
+    .edit-full-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .edit-form-grid input,
+    .edit-form-grid select,
+    .edit-full-field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+    .edit-full-field {
+      margin-top: 12px;
+    }
+    .flyer-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    .flyer-img-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: #ffffff;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+    .flyer-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .promo-idea-card {
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
+      margin-top: 8px;
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 760px) {
+      .metric-kpi-grid { grid-template-columns: 1fr 1fr; }
+      .calc-grid, .cf-form-grid, .edit-form-grid, .flyer-stage { grid-template-columns: 1fr; }
+      .fullscreen-topbar, .fullscreen-body { padding-left: 16px; padding-right: 16px; }
+    }
   </style>
   <link rel="stylesheet" href="/layout.css?v=16" />
 </head>
@@ -311,6 +499,7 @@
             <div class="tab-group">
               <button id="subIdeasBtn" class="active-pill" onclick="setDiscoverMode('ideas')">Business Ideas</button>
               <button id="subProblemsBtn" onclick="setDiscoverMode('problems')">Community Problems</button>
+              <button id="subCofoundersBtn" onclick="setDiscoverMode('cofounders')">Find a Co-Founder</button>
             </div>
             <span class="meta" id="discoverCount">Loading community...</span>
           </div>
@@ -325,6 +514,9 @@
     </div>
   </div>
 
+  <!-- Hidden High-Res Canvas for Downloadable PNG Flyer -->
+  <canvas id="flyerCanvas" width="1200" height="1550" style="display:none;"></canvas>
+
   <script>
     let state = {
       locations: [],
@@ -333,6 +525,7 @@
       ideas: [],
       saved_idea_ids: [],
       all_ideas: [],
+      cofounder_posts: [],
     };
     let discoverMode = "ideas";
     let selectedIdeaCategory = "All";
@@ -340,6 +533,55 @@
     let isSyncing = false;
     let syncNotice = "";
     const ideaTimeframes = {};
+
+    const STANDARD_CATEGORIES = [
+      "Local & Personal Services",
+      "Digital Marketing & Media",
+      "Retail & E-Commerce",
+      "Education & Coaching",
+      "Sports & Entertainment",
+      "Finance & Accounting",
+      "Tech, AI & Sustainability",
+    ];
+
+    const LEGACY_CATEGORY_MAP = {
+      "local & personal services": "Local & Personal Services",
+      "digital marketing & media": "Digital Marketing & Media",
+      "retail & e-commerce": "Retail & E-Commerce",
+      "education & coaching": "Education & Coaching",
+      "sports & entertainment": "Sports & Entertainment",
+      "finance & accounting": "Finance & Accounting",
+      "tech, ai & sustainability": "Tech, AI & Sustainability",
+      "yard & home": "Local & Personal Services",
+      "pet care": "Local & Personal Services",
+      "retail & local services": "Local & Personal Services",
+      "food & hospitality": "Local & Personal Services",
+      "transit & mobility": "Local & Personal Services",
+      "community & civic": "Local & Personal Services",
+      "local side hustles": "Local & Personal Services",
+      "neighborhood fixes": "Local & Personal Services",
+      "rides & getting around": "Local & Personal Services",
+      "helping local shops": "Digital Marketing & Media",
+      "local business saas": "Digital Marketing & Media",
+      "buying & selling": "Retail & E-Commerce",
+      "marketplace": "Retail & E-Commerce",
+      "school & tutoring": "Education & Coaching",
+      "education & youth": "Education & Coaching",
+      "sports & gear": "Sports & Entertainment",
+      "outdoors & recreation": "Sports & Entertainment",
+      "local events & hangouts": "Sports & Entertainment",
+      "community directory": "Sports & Entertainment",
+      "tech help": "Tech, AI & Sustainability",
+      "tech & software": "Tech, AI & Sustainability",
+      "civic tech": "Tech, AI & Sustainability",
+    };
+
+    function formatCategoryLabel(rawCategory) {
+      const clean = (rawCategory || "").trim();
+      if (!clean) return "Local & Personal Services";
+      if (STANDARD_CATEGORIES.includes(clean)) return clean;
+      return LEGACY_CATEGORY_MAP[clean.toLowerCase()] || "Local & Personal Services";
+    }
 
     function syncSidebar() {
       const frame = document.getElementById("sidebarFrame");
@@ -360,6 +602,7 @@
       discoverMode = mode;
       document.getElementById("subIdeasBtn").classList.toggle("active-pill", mode === "ideas");
       document.getElementById("subProblemsBtn").classList.toggle("active-pill", mode === "problems");
+      document.getElementById("subCofoundersBtn").classList.toggle("active-pill", mode === "cofounders");
       renderDiscover();
     }
 
@@ -373,21 +616,584 @@
       renderDiscover();
     }
 
-    function openIdeaInAgent(ideaId) {
+    function openIdeaInAgent(ideaId, overrides = null) {
       const idea = state.ideas.find((i) => i.id === ideaId) || state.all_ideas.find((i) => i.id === ideaId);
-      if (!idea) return;
+      if (!idea && !overrides) return;
+
+      const title = (overrides && overrides.title) || (idea && idea.title) || "";
+      const summary = (overrides && overrides.summary) || (idea && idea.summary) || "";
+      const cost = (overrides && overrides.cost) || (idea && idea.estimated_cost) || "";
+      const location = (idea && idea.location) || state.selected_location;
+      const problem = (idea && idea.solves_problem) || "";
+      const fit = (idea && idea.target_student_fit) || "";
 
       const params = new URLSearchParams({
-        location: idea.location || state.selected_location,
-        idea: idea.title,
-        summary: idea.summary || "",
-        problem: idea.solves_problem || "",
-        cost: idea.estimated_cost || "",
-        fit: idea.target_student_fit || "",
+        location,
+        idea: title,
+        summary,
+        problem,
+        cost,
+        fit,
         autorun: "1",
       });
 
       window.location.href = `/eval.html?${params.toString()}`;
+    }
+
+    function parseStartupCostNum(costStr) {
+      const match = (costStr || "").match(/\d+/);
+      return match ? parseInt(match[0], 10) : 25;
+    }
+
+    function toggleProfitCalc(ideaId) {
+      const panel = document.getElementById(`calc-panel-${ideaId}`);
+      if (panel) panel.classList.toggle("open");
+    }
+
+    function updateProfitCalc(ideaId, baseCost, prefix = "calc") {
+      const priceEl = document.getElementById(`${prefix}-price-${ideaId}`);
+      const custEl = document.getElementById(`${prefix}-cust-${ideaId}`);
+      if (!priceEl || !custEl) return;
+
+      const price = Number(priceEl.value);
+      const cust = Number(custEl.value);
+      const monthlyProfit = Math.max(0, price * cust * 4 - baseCost);
+      const weeklyHours = Math.max(1, Math.round(cust * 1.25));
+
+      document.getElementById(`${prefix}-price-val-${ideaId}`).textContent = `$${price}`;
+      document.getElementById(`${prefix}-cust-val-${ideaId}`).textContent = `${cust}`;
+      document.getElementById(`${prefix}-profit-${ideaId}`).textContent = `$${monthlyProfit}/mo`;
+      document.getElementById(`${prefix}-hours-${ideaId}`).textContent = `~${weeklyHours} hrs/wk`;
+    }
+
+    function buildStartupSteps(idea) {
+      const cost = idea.estimated_cost || "$15–$30";
+      const location = idea.location || state.selected_location;
+      const problem = idea.solves_problem || "a recurring neighborhood gap";
+      return [
+        {
+          title: "1. Validate With 5 Neighbors First",
+          detail: `Talk to 5 people in ${location} dealing with "${problem}" and confirm they'd pay your starter rate before buying supplies.`,
+        },
+        {
+          title: "2. Assemble Your Lean Starter Kit",
+          detail: `Keep upfront spending within ${cost}. Borrow tools from home or school first so you reach break-even on customer #1.`,
+        },
+        {
+          title: "3. Set Clear Packages & Safety Rules",
+          detail: "Offer one simple fixed-price package (no complicated tiers) and review scheduling/location boundaries with a parent or guardian.",
+        },
+        {
+          title: "4. Run a Weekend Neighborhood Blitz",
+          detail: "Generate your downloadable flyer image below, print 25 copies, and share your 3-sentence intro on Nextdoor and local community boards.",
+        },
+        {
+          title: "5. Deliver, Collect Reviews & Rebook",
+          detail: "Ask your first 3 customers for a 2-sentence quote and a referral to one neighbor on their block to build recurring weekend demand.",
+        },
+      ];
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function renderFlyerPngDataUrl(flyerData, location, category) {
+      const canvas = document.getElementById("flyerCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer dashed border
+      ctx.save();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 8;
+      ctx.setLineDash([22, 14]);
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+      ctx.restore();
+
+      // Top Header Banner
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(80, 80, W - 160, 310);
+
+      // Category Pill
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.roundRect(120, 118, 430, 46, 23);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText(category.toUpperCase(), 146, 148);
+
+      // Headline
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 52px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      const headLines = wrapCanvasLines(ctx, flyerData.headline, W - 240).slice(0, 3);
+      let y = 218;
+      for (const line of headLines) {
+        ctx.fillText(line, 120, y);
+        y += 62;
+      }
+
+      // Subheadline bar
+      ctx.fillStyle = "#ecfdf5";
+      ctx.fillRect(80, 410, W - 160, 96);
+      ctx.fillStyle = "#065f46";
+      ctx.font = "bold 30px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      const subLines = wrapCanvasLines(ctx, flyerData.subheadline, W - 220).slice(0, 2);
+      let subY = 454;
+      for (const line of subLines) {
+        ctx.fillText(line, 115, subY);
+        subY += 36;
+      }
+
+      // Section Label
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 32px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("WHAT WE OFFER:", 110, 580);
+
+      // Bullets
+      let bulletY = 640;
+      for (const bullet of flyerData.bullets || []) {
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath();
+        ctx.arc(128, bulletY - 10, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "500 30px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        const bLines = wrapCanvasLines(ctx, bullet, W - 280).slice(0, 4);
+        for (const bl of bLines) {
+          ctx.fillText(bl, 160, bulletY);
+          bulletY += 42;
+        }
+        bulletY += 26;
+      }
+
+      // Founding Neighbor Offer Box
+      const offerY = Math.max(bulletY + 20, 1020);
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(100, offerY, W - 200, 130, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 28px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText(`LOCAL NEIGHBORHOOD SPECIAL — ${location.toUpperCase()}`, 135, offerY + 52);
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 25px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("Ask about our $5 First-Neighbor Discount for weekend bookings!", 135, offerY + 95);
+
+      // Bottom Call to Action Banner
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.roundRect(80, H - 270, W - 160, 165, 22);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 36px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      const ctaLines = wrapCanvasLines(ctx, flyerData.call_to_action, W - 230).slice(0, 2);
+      let ctaY = H - 195;
+      for (const cl of ctaLines) {
+        ctx.fillText(cl, 120, ctaY);
+        ctaY += 46;
+      }
+      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("Student-Run Local Venture • Created on Patch", 120, H - 125);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function closeIdeaFullscreen() {
+      const el = document.getElementById("ideaFullscreenView");
+      if (el) el.remove();
+      document.body.style.overflow = "";
+    }
+
+    function openIdeaDetailModal(ideaId) {
+      const idea = state.ideas.find((i) => i.id === ideaId) || state.all_ideas.find((i) => i.id === ideaId);
+      if (!idea) return;
+
+      closeIdeaFullscreen();
+      document.body.style.overflow = "hidden";
+
+      const isSaved = (state.saved_idea_ids || []).includes(idea.id);
+      const categoryLabel = formatCategoryLabel(idea.category);
+      const baseCost = parseStartupCostNum(idea.estimated_cost);
+      const initialProfit = Math.max(0, 25 * 4 * 4 - baseCost);
+      const totalRatings = (idea.helpful_count || 0) + (idea.not_helpful_count || 0);
+      const approvalPct = totalRatings > 0 ? Math.round(((idea.helpful_count || 0) / totalRatings) * 100) : 95;
+      const matchingProb = state.problems.find(
+        (p) => p.title.toLowerCase() === (idea.solves_problem || "").toLowerCase()
+      );
+      const communityVotes = matchingProb ? matchingProb.votes || 0 : 14;
+      const steps = buildStartupSteps(idea);
+
+      const modalIdeaProxy = { ...idea, id: `modal-${idea.id}` };
+
+      const overlay = document.createElement("div");
+      overlay.id = "ideaFullscreenView";
+      overlay.className = "fullscreen-overlay";
+
+      overlay.innerHTML = `
+        <div class="fullscreen-topbar">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <button type="button" onclick="closeIdeaFullscreen()">&larr; Back to Business Ideas</button>
+            <span class="meta" style="margin:0;"><strong>${escapeHtml(idea.location || state.selected_location)}</strong> &bull; ${escapeHtml(categoryLabel)}</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="modalQuickSaveBtn" onclick="toggleSaveFromModal('${escapeHtml(idea.id)}')">${isSaved ? "Saved" : "Save Idea"}</button>
+            <button type="button" class="primary" onclick="evaluateEditedIdeaInAgent('${escapeHtml(idea.id)}')">Evaluate with AI Chatbot &rarr;</button>
+          </div>
+        </div>
+
+        <div class="fullscreen-body">
+          <div class="badge-row">
+            <span class="badge">${escapeHtml(categoryLabel)}</span>
+            <span class="badge">${escapeHtml(idea.estimated_cost)}</span>
+            <span class="badge">${escapeHtml(idea.location || state.selected_location)}</span>
+          </div>
+          <h1 style="margin:6px 0 8px; font-size:1.55rem;">${escapeHtml(idea.title)}</h1>
+          <p style="margin:0 0 8px; font-size:0.98rem;">${escapeHtml(idea.summary)}</p>
+          <p class="meta" style="margin:4px 0;"><strong>Solves Community Problem:</strong> ${escapeHtml(idea.solves_problem)}</p>
+          <p class="meta" style="margin:4px 0;"><strong>Best Founder Fit:</strong> ${escapeHtml(idea.target_student_fit)}</p>
+
+          <!-- 1. All Metrics + 1Y Demand Trend + Profit Calculator -->
+          <div class="detail-section">
+            <h3>1. Full Opportunity Metrics &amp; Demand Forecast</h3>
+            <div class="metric-kpi-grid">
+              <div class="metric-kpi">
+                <div class="metric-kpi-label">Startup Cost</div>
+                <div class="metric-kpi-val">${escapeHtml(idea.estimated_cost)}</div>
+              </div>
+              <div class="metric-kpi">
+                <div class="metric-kpi-label">Est. Monthly Net</div>
+                <div class="metric-kpi-val" id="modal-kpi-profit">$${initialProfit}/mo</div>
+              </div>
+              <div class="metric-kpi">
+                <div class="metric-kpi-label">Community Demand</div>
+                <div class="metric-kpi-val">${communityVotes} neighbor upvotes</div>
+              </div>
+              <div class="metric-kpi">
+                <div class="metric-kpi-label">Founder Approval</div>
+                <div class="metric-kpi-val">${approvalPct}% (${idea.helpful_count || 0} helpful)</div>
+              </div>
+            </div>
+
+            ${buildProblemTrendChartHtml(modalIdeaProxy, idea)}
+
+            <div style="margin-top:16px; padding-top:14px; border-top:1px dashed rgba(148, 163, 184, 0.35);">
+              <div style="font-size:0.88rem; font-weight:700; margin-bottom:8px;">Interactive Profit &amp; Time Simulator</div>
+              <div class="calc-grid">
+                <div class="calc-slider-group">
+                  <label>
+                    <span>Price per customer</span>
+                    <span id="modal-calc-price-val-${escapeHtml(idea.id)}">$25</span>
+                  </label>
+                  <input
+                    id="modal-calc-price-${escapeHtml(idea.id)}"
+                    type="range"
+                    min="10"
+                    max="100"
+                    step="5"
+                    value="25"
+                    oninput="updateProfitCalc('${escapeHtml(idea.id)}', ${baseCost}, 'modal-calc'); document.getElementById('modal-kpi-profit').textContent = document.getElementById('modal-calc-profit-${escapeHtml(idea.id)}').textContent;"
+                  />
+                </div>
+                <div class="calc-slider-group">
+                  <label>
+                    <span>Customers per weekend</span>
+                    <span id="modal-calc-cust-val-${escapeHtml(idea.id)}">4</span>
+                  </label>
+                  <input
+                    id="modal-calc-cust-${escapeHtml(idea.id)}"
+                    type="range"
+                    min="1"
+                    max="15"
+                    step="1"
+                    value="4"
+                    oninput="updateProfitCalc('${escapeHtml(idea.id)}', ${baseCost}, 'modal-calc'); document.getElementById('modal-kpi-profit').textContent = document.getElementById('modal-calc-profit-${escapeHtml(idea.id)}').textContent;"
+                  />
+                </div>
+              </div>
+              <div class="calc-summary">
+                <span>Est. Monthly Take-Home (after $${baseCost} supplies): <strong id="modal-calc-profit-${escapeHtml(idea.id)}">$${initialProfit}/mo</strong></span>
+                <span>Time Commitment: <strong id="modal-calc-hours-${escapeHtml(idea.id)}">~5 hrs/wk</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Step-by-Step How to Start -->
+          <div class="detail-section">
+            <h3>2. Step-by-Step: How to Start This Weekend</h3>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${steps
+                .map(
+                  (s) => `
+                    <div style="font-size:0.88rem;">
+                      <strong>${escapeHtml(s.title)}:</strong> ${escapeHtml(s.detail)}
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <!-- 3. Customize & Edit Before Saving -->
+          <div class="detail-section">
+            <h3>3. Customize &amp; Edit Before Saving</h3>
+            <p class="meta" style="margin:0 0 8px;">Edit the business name, category, budget, or offer details to make it yours—then save your customized version to Saved Ideas or test it with the AI chatbot.</p>
+            <div class="edit-form-grid">
+              <div>
+                <label for="editIdeaTitle">Business Name</label>
+                <input id="editIdeaTitle" type="text" value="${escapeHtml(idea.title)}" />
+              </div>
+              <div>
+                <label for="editIdeaCategory">Category</label>
+                <select id="editIdeaCategory">
+                  ${STANDARD_CATEGORIES.map(
+                    (cat) => `<option value="${escapeHtml(cat)}" ${cat === categoryLabel ? "selected" : ""}>${escapeHtml(cat)}</option>`
+                  ).join("")}
+                </select>
+              </div>
+              <div>
+                <label for="editIdeaCost">Estimated Startup Cost</label>
+                <input id="editIdeaCost" type="text" value="${escapeHtml(idea.estimated_cost)}" />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="button" id="saveEditedIdeaBtn" class="primary" style="width:100%;" onclick="saveEditedIdeaFromModal('${escapeHtml(idea.id)}')">Save Edited Version to My List</button>
+              </div>
+            </div>
+            <div class="edit-full-field">
+              <label for="editIdeaSummary">Business Plan &amp; Offer Details</label>
+              <textarea id="editIdeaSummary" rows="3">${escapeHtml(idea.summary)}</textarea>
+            </div>
+            <div id="editSaveStatus" class="meta" style="margin-top:6px;"></div>
+          </div>
+
+          <!-- 4. Downloadable Flyer Image & Promotion Ideas -->
+          <div class="detail-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h3 style="margin:0;">4. Downloadable Promotional Flyer (.PNG) &amp; Marketing Ideas</h3>
+              <button type="button" id="genPromoBtn" class="refresh-btn" onclick="generatePromoPackInModal('${escapeHtml(idea.id)}')">Generate Flyer Image &amp; Promo Ideas</button>
+            </div>
+            <p class="meta" style="margin:6px 0 0;">Generates a ready-to-download high-resolution PNG flyer, a copy-paste Nextdoor post, and local marketing ideas using your current title and plan above.</p>
+            <div id="modalPromoOutput"></div>
+          </div>
+
+          <!-- 5. Evaluate with Chatbot -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid rgba(148, 163, 184, 0.25);">
+            <span class="meta" style="margin:0;">Want stress-testing, pricing feedback, or permit checks?</span>
+            <button type="button" class="primary" onclick="evaluateEditedIdeaInAgent('${escapeHtml(idea.id)}')">Evaluate Idea with AI Chatbot &rarr;</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+    }
+
+    async function toggleSaveFromModal(ideaId) {
+      await toggleSave(ideaId);
+      const btn = document.getElementById("modalQuickSaveBtn");
+      if (btn) {
+        const isSaved = (state.saved_idea_ids || []).includes(ideaId);
+        btn.textContent = isSaved ? "Saved" : "Save Idea";
+      }
+    }
+
+    async function saveEditedIdeaFromModal(originalIdeaId) {
+      const idea = state.ideas.find((i) => i.id === originalIdeaId) || state.all_ideas.find((i) => i.id === originalIdeaId);
+      const title = document.getElementById("editIdeaTitle").value.trim();
+      const category = document.getElementById("editIdeaCategory").value;
+      const estimated_cost = document.getElementById("editIdeaCost").value.trim() || "Flexible / Custom";
+      const summary = document.getElementById("editIdeaSummary").value.trim();
+      const statusEl = document.getElementById("editSaveStatus");
+      const btn = document.getElementById("saveEditedIdeaBtn");
+
+      if (!title || !summary) {
+        statusEl.textContent = "Please enter both a business name and plan summary.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch("/api/ideas/custom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            location: (idea && idea.location) || state.selected_location,
+            category,
+            title,
+            summary,
+            estimated_cost,
+            solves_problem: (idea && idea.solves_problem) || "Customized local business opportunity",
+          }),
+        });
+        if (!res.ok) throw new Error("Could not save customized idea.");
+        await loadState(state.selected_location);
+        statusEl.innerHTML = `Saved customized idea <strong>"${escapeHtml(title)}"</strong> to your Saved Ideas! <a href="/saved.html">View Saved Ideas &rarr;</a>`;
+      } catch (err) {
+        statusEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Edited Version to My List";
+      }
+    }
+
+    async function generatePromoPackInModal(ideaId) {
+      const idea = state.ideas.find((i) => i.id === ideaId) || state.all_ideas.find((i) => i.id === ideaId);
+      const title = document.getElementById("editIdeaTitle").value.trim() || (idea && idea.title) || "Local Venture";
+      const category = document.getElementById("editIdeaCategory").value || formatCategoryLabel(idea && idea.category);
+      const summary = document.getElementById("editIdeaSummary").value.trim() || (idea && idea.summary) || "";
+      const estimated_cost = document.getElementById("editIdeaCost").value.trim() || (idea && idea.estimated_cost) || "$25";
+      const location = (idea && idea.location) || state.selected_location;
+      const btn = document.getElementById("genPromoBtn");
+      const outEl = document.getElementById("modalPromoOutput");
+
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+
+      try {
+        const res = await fetch("/api/launch-kit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            idea_id: ideaId,
+            location,
+            title,
+            summary,
+            estimated_cost,
+          }),
+        });
+        if (!res.ok) throw new Error("Could not generate promotional kit.");
+        const data = await res.json();
+
+        const pngDataUrl = renderFlyerPngDataUrl(data.flyer, location, category);
+        const safeFilename = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "patch-flyer"}-flyer.png`;
+
+        const promoIdeas = [
+          {
+            channel: "Door-to-Door Porch Drop (Top 30 Homes)",
+            tactic: `Print 30 copies of your downloaded flyer image and leave them on front doors within 3 blocks on Friday afternoon—include a "$5 First-Neighbor Discount" for bookings before Sunday.`,
+          },
+          {
+            channel: "Nextdoor & Parent Facebook Groups",
+            tactic: `Attach your downloaded PNG flyer directly to a post in your neighborhood Facebook or Nextdoor group along with the 3-sentence intro below.`,
+          },
+          {
+            channel: "Local Bulletin Boards & Neighbor Referrals",
+            tactic: `Pin your printed flyer at your local library, coffee shop, and rec center, and offer $5 off to customers who refer a neighbor on their block.`,
+          },
+        ];
+
+        outEl.innerHTML = `
+          <div class="flyer-stage">
+            <div>
+              <div class="flyer-img-box">
+                <img src="${pngDataUrl}" alt="Generated promotional flyer preview" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                <a href="${pngDataUrl}" download="${escapeHtml(safeFilename)}" style="text-decoration:none; flex:1;">
+                  <button type="button" class="primary" style="width:100%;">Download Flyer Image (.PNG)</button>
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.88rem; font-weight:700; margin-bottom:4px;">Copy-Paste Neighbor / Nextdoor Post</div>
+              <textarea readonly style="width:100%; min-height:84px; border-radius:10px; padding:10px; font-family:inherit; font-size:0.85rem; margin-bottom:6px;">${escapeHtml(data.neighbor_message)}</textarea>
+              <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.textContent='Copied!'">Copy Neighbor Post</button>
+
+              <div style="font-size:0.88rem; font-weight:700; margin:16px 0 4px;">3 Grassroots Promotion Ideas for ${escapeHtml(location)}</div>
+              ${promoIdeas
+                .map(
+                  (p) => `
+                    <div class="promo-idea-card">
+                      <strong>${escapeHtml(p.channel)}:</strong> ${escapeHtml(p.tactic)}
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        outEl.innerHTML = `<p class="meta">${escapeHtml(err.message)}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Regenerate Flyer Image & Promo Ideas";
+      }
+    }
+
+    function evaluateEditedIdeaInAgent(ideaId) {
+      const title = document.getElementById("editIdeaTitle").value.trim();
+      const summary = document.getElementById("editIdeaSummary").value.trim();
+      const cost = document.getElementById("editIdeaCost").value.trim();
+      openIdeaInAgent(ideaId, { title, summary, cost });
+    }
+
+    async function submitCofounderListing(event) {
+      event.preventDefault();
+      const author_name = document.getElementById("cfAuthorInput").value.trim();
+      const idea_title = document.getElementById("cfIdeaInput").value.trim();
+      const idea_description = document.getElementById("cfIdeaDescInput").value.trim();
+      const skillsRaw = document.getElementById("cfSkillsInput").value.trim();
+      const lookingRaw = document.getElementById("cfLookingInput").value.trim();
+      const roleSplit = document.getElementById("cfNoteInput").value.trim();
+      if (!author_name || !idea_title || !idea_description) return;
+
+      const combinedNote = roleSplit
+        ? `${idea_description}\n\nRole Split: ${roleSplit}`
+        : idea_description;
+
+      const res = await fetch("/api/cofounders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          location: state.selected_location,
+          author_name,
+          idea_title,
+          skills: skillsRaw ? skillsRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+          looking_for: lookingRaw ? lookingRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+          note: combinedNote,
+        }),
+      });
+      if (res.ok) {
+        await loadState(state.selected_location);
+        setDiscoverMode("cofounders");
+      }
+    }
+
+    async function deleteCofounderListing(postId) {
+      const res = await fetch(`/api/cofounders/${encodeURIComponent(postId)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        await loadState(state.selected_location);
+        setDiscoverMode("cofounders");
+      }
     }
 
     async function refreshLiveData() {
@@ -423,9 +1229,11 @@
     function setIdeaTimeframe(ideaId, timeframe) {
       ideaTimeframes[ideaId] = timeframe;
       const container = document.getElementById(`trend-panel-${ideaId}`);
-      const idea = state.ideas.find((i) => i.id === ideaId);
+      const rawId = ideaId.startsWith("modal-") ? ideaId.slice(6) : ideaId;
+      const idea = state.ideas.find((i) => i.id === rawId) || state.all_ideas.find((i) => i.id === rawId);
       if (container && idea) {
-        container.outerHTML = buildProblemTrendChartHtml(idea);
+        const targetIdea = ideaId.startsWith("modal-") ? { ...idea, id: ideaId } : idea;
+        container.outerHTML = buildProblemTrendChartHtml(targetIdea, idea);
       }
     }
 
@@ -464,9 +1272,9 @@
       return points;
     }
 
-    function buildProblemTrendChartHtml(idea) {
+    function buildProblemTrendChartHtml(idea, seedSourceIdea = null) {
       const tf = ideaTimeframes[idea.id] || "1Y";
-      const allPoints = getProblemSeriesForIdea(idea);
+      const allPoints = getProblemSeriesForIdea(seedSourceIdea || idea);
       const sliceCounts = { "1M": 5, "3M": 13, "6M": 26, "1Y": 52 };
       const count = sliceCounts[tf] || 52;
       const pts = allPoints.slice(-count);
@@ -655,13 +1463,15 @@
         : "";
 
       if (discoverMode === "ideas") {
-        const categories = ["All", ...new Set((state.ideas || []).map((i) => i.category || "Local Business"))];
+        const categories = ["All", ...STANDARD_CATEGORIES];
         if (!categories.includes(selectedIdeaCategory)) selectedIdeaCategory = "All";
 
         const filteredIdeas =
           selectedIdeaCategory === "All"
             ? (state.ideas || [])
-            : (state.ideas || []).filter((i) => (i.category || "Local Business") === selectedIdeaCategory);
+            : (state.ideas || []).filter(
+                (i) => formatCategoryLabel(i.category) === selectedIdeaCategory
+              );
 
         countEl.textContent = `${filteredIdeas.length} business idea(s) in ${state.selected_location}`;
 
@@ -698,7 +1508,7 @@
         if (!filteredIdeas.length) {
           listEl.innerHTML =
             ideaFilterHeader +
-            `<div class="card"><p class="meta">No ideas in ${escapeHtml(state.selected_location)} yet. Click <strong>Refresh Ideas</strong> to generate local opportunities or evaluate your own idea.</p></div>`;
+            `<div class="card"><p class="meta">No ideas in this category for ${escapeHtml(state.selected_location)} yet. Click <strong>Refresh Ideas</strong> or select <strong>All</strong> to view other opportunities.</p></div>`;
           return;
         }
 
@@ -707,9 +1517,11 @@
           filteredIdeas
             .map((idea) => {
               const isSaved = (state.saved_idea_ids || []).includes(idea.id);
-              const categoryLabel = idea.category || "Local Business";
+              const categoryLabel = formatCategoryLabel(idea.category);
+              const baseCost = parseStartupCostNum(idea.estimated_cost);
+              const initialProfit = Math.max(0, 25 * 4 * 4 - baseCost);
               return `
-                <div class="card idea-card-clickable" onclick="openIdeaInAgent('${escapeHtml(idea.id)}')">
+                <div class="card idea-card-clickable" onclick="openIdeaDetailModal('${escapeHtml(idea.id)}')">
                   <div class="card-header">
                     <div>
                       <div class="badge-row">
@@ -719,7 +1531,7 @@
                       <h3>${escapeHtml(idea.title)}</h3>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-                      <button type="button" class="refresh-btn" onclick="openIdeaInAgent('${escapeHtml(idea.id)}')">Evaluate with AI &rarr;</button>
+                      <button type="button" class="refresh-btn" onclick="openIdeaDetailModal('${escapeHtml(idea.id)}')">Full Plan &amp; Metrics &rarr;</button>
                       <button type="button" onclick="toggleSave('${escapeHtml(idea.id)}')">${isSaved ? "Saved" : "Save Idea"}</button>
                     </div>
                   </div>
@@ -735,18 +1547,61 @@
                   <div class="actions-row" onclick="event.stopPropagation()">
                     <button type="button" onclick="rateIdea('${escapeHtml(idea.id)}', true)">Helpful (${idea.helpful_count})</button>
                     <button type="button" onclick="rateIdea('${escapeHtml(idea.id)}', false)">Not Helpful (${idea.not_helpful_count})</button>
+                    <button type="button" onclick="toggleProfitCalc('${escapeHtml(idea.id)}')">Profit &amp; Hours Calculator</button>
+                    <button type="button" onclick="openIdeaInAgent('${escapeHtml(idea.id)}')">Ask AI Chatbot</button>
+                  </div>
+
+                  <div id="calc-panel-${escapeHtml(idea.id)}" class="calc-panel" onclick="event.stopPropagation()">
+                    <div class="calc-grid">
+                      <div class="calc-slider-group">
+                        <label>
+                          <span>Price per customer</span>
+                          <span id="calc-price-val-${escapeHtml(idea.id)}">$25</span>
+                        </label>
+                        <input
+                          id="calc-price-${escapeHtml(idea.id)}"
+                          type="range"
+                          min="10"
+                          max="100"
+                          step="5"
+                          value="25"
+                          oninput="updateProfitCalc('${escapeHtml(idea.id)}', ${baseCost})"
+                        />
+                      </div>
+                      <div class="calc-slider-group">
+                        <label>
+                          <span>Customers per weekend</span>
+                          <span id="calc-cust-val-${escapeHtml(idea.id)}">4</span>
+                        </label>
+                        <input
+                          id="calc-cust-${escapeHtml(idea.id)}"
+                          type="range"
+                          min="1"
+                          max="15"
+                          step="1"
+                          value="4"
+                          oninput="updateProfitCalc('${escapeHtml(idea.id)}', ${baseCost})"
+                        />
+                      </div>
+                    </div>
+                    <div class="calc-summary">
+                      <span>Est. Monthly Take-Home (after $${baseCost} supplies): <strong id="calc-profit-${escapeHtml(idea.id)}">$${initialProfit}/mo</strong></span>
+                      <span>Time Commitment: <strong id="calc-hours-${escapeHtml(idea.id)}">~5 hrs/wk</strong></span>
+                    </div>
                   </div>
                 </div>
               `;
             })
             .join("");
-      } else {
+      } else if (discoverMode === "problems") {
         const likedIds = JSON.parse(localStorage.getItem("patch_upvoted_problems") || "[]");
-        const categories = ["All", ...new Set((state.problems || []).map((p) => p.category))];
+        const categories = ["All", ...STANDARD_CATEGORIES];
         if (!categories.includes(selectedProblemCategory)) selectedProblemCategory = "All";
 
         const filteredProblems = (state.problems || []).filter(
-          (p) => selectedProblemCategory === "All" || p.category === selectedProblemCategory
+          (p) =>
+            selectedProblemCategory === "All" ||
+            formatCategoryLabel(p.category) === selectedProblemCategory
         );
 
         countEl.textContent = `${filteredProblems.length} community problem(s) in ${state.selected_location}`;
@@ -784,7 +1639,7 @@
         if (!filteredProblems.length) {
           listEl.innerHTML =
             forumHeader +
-            `<div class="card"><p class="meta">No problems listed yet for ${escapeHtml(state.selected_location)}. Click <strong>Refresh Problems</strong> to pull real discussions.</p></div>`;
+            `<div class="card"><p class="meta">No problems listed in this category yet for ${escapeHtml(state.selected_location)}. Click <strong>Refresh Problems</strong> or select <strong>All</strong>.</p></div>`;
           return;
         }
 
@@ -796,12 +1651,13 @@
               const replies = prob.replies || [];
               const voteCount = prob.votes ?? 0;
               const sourceUrl = prob.source_url || "";
+              const categoryLabel = formatCategoryLabel(prob.category);
               return `
                 <div class="card">
                   <div class="card-header">
                     <div>
                       <div class="badge-row">
-                        <span class="badge category-badge">${escapeHtml(prob.category)}</span>
+                        <span class="badge category-badge">${escapeHtml(categoryLabel)}</span>
                       </div>
                       <h3 style="margin-top:6px;">${escapeHtml(prob.title)}</h3>
                     </div>
@@ -862,6 +1718,80 @@
               `;
             })
             .join("");
+      } else {
+        const posts = state.cofounder_posts || [];
+        countEl.textContent = `${posts.length} co-founder listing(s) in ${state.selected_location}`;
+
+        const formCard = `
+          <div class="card">
+            <h3>Find a Student Co-Founder in ${escapeHtml(state.selected_location)}</h3>
+            <p class="meta" style="margin-top:2px;">Pitch your business idea, tag your strengths, and find classmates to launch with.</p>
+            <form onsubmit="submitCofounderListing(event)">
+              <div class="cf-form-grid">
+                <input id="cfAuthorInput" type="text" required placeholder="Your Name & Grade (e.g., Jordan M., 11th Grade)" />
+                <input id="cfIdeaInput" type="text" required placeholder="Business Idea Title (e.g., Weekend Porch Bike Tune-Ups)" />
+              </div>
+              <div style="margin-top:10px;">
+                <textarea id="cfIdeaDescInput" rows="3" required style="width:100%; border-radius:10px; padding:9px 11px; font-size:0.86rem;" placeholder="Explain the business idea: What problem does it solve, who will pay for it, and how does it work?"></textarea>
+              </div>
+              <div class="cf-form-grid">
+                <input id="cfSkillsInput" type="text" placeholder="Your Skills (comma-separated, e.g., Bike repair, Flyer design)" />
+                <input id="cfLookingInput" type="text" placeholder="Looking For (comma-separated, e.g., Neighborhood outreach, Social media)" />
+              </div>
+              <div style="margin-top:10px;">
+                <textarea id="cfNoteInput" rows="2" style="width:100%; border-radius:10px; padding:8px 11px; font-size:0.86rem;" placeholder="Optional: How do you want to split responsibilities & profits?"></textarea>
+              </div>
+              <div style="margin-top:10px;">
+                <button type="submit" class="primary">Post Co-Founder Listing</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const postsHtml = posts.length
+          ? posts
+              .map((p) => {
+                const parts = (p.note || "").split("\n\nRole Split: ");
+                const ideaPitch = parts[0] || "";
+                const roleSplit = parts[1] || "";
+                return `
+                  <div class="card">
+                    <div class="card-header">
+                      <div>
+                        <span class="badge">${escapeHtml(p.location)} &bull; ${escapeHtml(p.created_at || "Recent")}</span>
+                        <h3 style="margin-top:6px;">${escapeHtml(p.idea_title)}</h3>
+                        <div class="meta" style="margin-top:2px;">Posted by <strong>${escapeHtml(p.author_name)}</strong></div>
+                      </div>
+                      <button
+                        type="button"
+                        class="delete-reply-btn"
+                        title="Delete listing"
+                        onclick="deleteCofounderListing('${escapeHtml(p.id)}')"
+                      >Delete</button>
+                    </div>
+                    <div class="software-spec-box" style="margin-top:10px;">
+                      <strong>The Idea:</strong> ${escapeHtml(ideaPitch)}
+                    </div>
+                    ${
+                      roleSplit
+                        ? `<p class="meta" style="margin-top:8px;"><strong>Role Split:</strong> ${escapeHtml(roleSplit)}</p>`
+                        : ""
+                    }
+                    <div style="margin-top:8px;">
+                      <span class="meta" style="font-weight:700;">Brings:</span>
+                      ${(p.skills || []).map((s) => `<span class="skill-chip">${escapeHtml(s)}</span>`).join("") || `<span class="meta">Enthusiasm</span>`}
+                    </div>
+                    <div style="margin-top:6px;">
+                      <span class="meta" style="font-weight:700;">Looking for:</span>
+                      ${(p.looking_for || []).map((s) => `<span class="skill-chip">${escapeHtml(s)}</span>`).join("") || `<span class="meta">Co-founder</span>`}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="card"><p class="meta">No co-founder listings in ${escapeHtml(state.selected_location)} yet—post the first one above!</p></div>`;
+
+        listEl.innerHTML = formCard + postsHtml;
       }
     }
 
@@ -938,6 +1868,10 @@
         .replaceAll('"', "&quot;");
     }
 
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeIdeaFullscreen();
+    });
+
     window.addEventListener("message", (event) => {
       if (event.data && event.data.type === "patch:locationChanged") {
         syncNotice = "";
@@ -949,6 +1883,10 @@
       discoverMode = "problems";
       document.getElementById("subIdeasBtn").classList.remove("active-pill");
       document.getElementById("subProblemsBtn").classList.add("active-pill");
+    } else if (window.location.hash === "#cofounders") {
+      discoverMode = "cofounders";
+      document.getElementById("subIdeasBtn").classList.remove("active-pill");
+      document.getElementById("subCofoundersBtn").classList.add("active-pill");
     }
 
     loadState();

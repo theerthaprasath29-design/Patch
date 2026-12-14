@@ -843,6 +843,7 @@
         <a href="/eval.html" class="nav-link-plain">AI Mentor</a>
         <a href="/feedback.html" class="nav-link-plain">Community Feedback</a>
         <button type="button" id="landingThemeBtn" onclick="toggleLandingTheme()">&#9790; Theme</button>
+        <a href="/signin.html" id="landingSignInLink" style="text-decoration:none;"><button type="button" id="landingSignInBtn">Sign In</button></a>
         <a href="/discover.html" style="text-decoration:none;"><button type="button" class="primary">Launch App &rarr;</button></a>
       </div>
     </div>
@@ -1245,5 +1246,16 @@
 
   <script src="/landing.js?v=3"></script>
   <script src="/map-picker.js?v=16"></script>
+  <script>
+    (function () {
+      try {
+        const u = JSON.parse(localStorage.getItem("patch_user") || "null");
+        if (u && (u.name || u.email)) {
+          const btn = document.getElementById("landingSignInBtn");
+          if (btn) btn.textContent = u.name || u.email.split("@")[0];
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

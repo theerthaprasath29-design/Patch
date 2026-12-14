@@ -76,6 +76,37 @@
       border: 1px solid rgba(255, 255, 255, 0.35);
       margin-bottom: 6px;
     }
+
+    .launch-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .launch-modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 24px;
+      background: var(--bg, #ffffff);
+      color: var(--text, #0f172a);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .flyer-preview {
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 2px dashed var(--accent);
+      background: var(--accent-soft);
+      margin: 10px 0;
+    }
   </style>
   <link rel="stylesheet" href="/layout.css?v=15" />
 </head>
@@ -144,6 +175,71 @@
       window.location.href = `/eval.html?${params.toString()}`;
     }
 
+    async function openSavedLaunchKit(ideaId) {
+      const idea = state.all_ideas.find((i) => i.id === ideaId);
+      if (!idea) return;
+
+      const res = await fetch("/api/launch-kit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idea_id: idea.id,
+          location: idea.location || state.selected_location,
+          title: idea.title,
+          summary: idea.summary || "",
+          estimated_cost: idea.estimated_cost || "$25",
+        }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const backdrop = document.createElement("div");
+      backdrop.className = "launch-modal-backdrop";
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) backdrop.remove();
+      };
+
+      backdrop.innerHTML = `
+        <div class="launch-modal">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h2 style="margin:0; font-size:1.22rem;">First $100 Weekend Launch Kit</h2>
+            <button type="button" onclick="this.closest('.launch-modal-backdrop').remove()">Close</button>
+          </div>
+          <p class="meta" style="margin:4px 0 14px;">${escapeHtml(data.title)} &bull; ${escapeHtml(data.location)}</p>
+
+          <h3 style="margin:0 0 6px; font-size:0.96rem;">1. Printable Porch Flyer</h3>
+          <div class="flyer-preview">
+            <div style="font-weight:800; font-size:1.05rem; margin-bottom:4px;">${escapeHtml(data.flyer.headline)}</div>
+            <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">${escapeHtml(data.flyer.subheadline)}</div>
+            <ul style="margin:0 0 8px; padding-left:18px; font-size:0.85rem;">
+              ${data.flyer.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+            </ul>
+            <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(data.flyer.call_to_action)}</div>
+          </div>
+          <button type="button" onclick="window.print()" style="margin-bottom:14px;">Print Flyer</button>
+
+          <h3 style="margin:0 0 6px; font-size:0.96rem;">2. 3-Sentence Neighbor / Nextdoor Message</h3>
+          <textarea readonly style="width:100%; min-height:78px; border-radius:10px; padding:10px; font-family:inherit; font-size:0.85rem; margin-bottom:8px;">${escapeHtml(data.neighbor_message)}</textarea>
+          <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.textContent='Copied!'">Copy Message</button>
+
+          <h3 style="margin:16px 0 8px; font-size:0.96rem;">3. First 5 Customers Checklist</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${data.checklist
+              .map(
+                (c) => `
+                  <label style="display:flex; gap:9px; align-items:flex-start; font-size:0.85rem;">
+                    <input type="checkbox" style="margin-top:3px;" />
+                    <span><strong>${escapeHtml(c.step)}:</strong> ${escapeHtml(c.detail)}</span>
+                  </label>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+    }
+
     function renderSaved() {
       const saved = state.all_ideas.filter((i) => state.saved_idea_ids.includes(i.id));
       document.getElementById("savedCount").textContent = saved.length;
@@ -165,6 +261,7 @@
                   <h3>${escapeHtml(idea.title)}</h3>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="refresh-btn" onclick="openSavedLaunchKit('${escapeHtml(idea.id)}')">Launch This Weekend</button>
                   <button type="button" class="refresh-btn" onclick="openSavedInAgent('${escapeHtml(idea.id)}')">Evaluate with AI &rarr;</button>
                   <button type="button" onclick="removeSaved('${escapeHtml(idea.id)}')">Remove</button>
                 </div>

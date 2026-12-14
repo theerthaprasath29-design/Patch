@@ -100,7 +100,9 @@
 
     .chat-messages {
       flex: 1;
+      min-width: 0;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -108,16 +110,21 @@
     }
 
     .msg {
+      width: fit-content;
+      box-sizing: border-box;
       max-width: 82%;
       padding: 12px 15px;
       border-radius: 14px;
       font-size: 0.93rem;
       line-height: 1.55;
       word-wrap: break-word;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
 
     .msg.user {
       align-self: flex-end;
+      max-width: min(82%, 520px);
       border-bottom-right-radius: 4px;
     }
 
@@ -262,13 +269,13 @@
             <div class="save-field">
               <label for="saveIdeaCategory">Category</label>
               <select id="saveIdeaCategory">
-                <option value="Food & Hospitality">Food &amp; Hospitality</option>
-                <option value="Retail & Local Services">Retail &amp; Local Services</option>
-                <option value="Community & Civic">Community &amp; Civic</option>
-                <option value="Outdoors & Recreation">Outdoors &amp; Recreation</option>
-                <option value="Education & Youth">Education &amp; Youth</option>
-                <option value="Transit & Mobility">Transit &amp; Mobility</option>
-                <option value="Tech & Software">Tech &amp; Software</option>
+                <option value="Local & Personal Services">Local &amp; Personal Services</option>
+                <option value="Digital Marketing & Media">Digital Marketing &amp; Media</option>
+                <option value="Retail & E-Commerce">Retail &amp; E-Commerce</option>
+                <option value="Education & Coaching">Education &amp; Coaching</option>
+                <option value="Sports & Entertainment">Sports &amp; Entertainment</option>
+                <option value="Finance & Accounting">Finance &amp; Accounting</option>
+                <option value="Tech, AI & Sustainability">Tech, AI &amp; Sustainability</option>
               </select>
             </div>
             <div class="save-field">

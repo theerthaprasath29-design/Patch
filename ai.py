@@ -57,29 +57,37 @@ def _safe_gemini_error_message(exc: Exception) -> str:
     return "Gemini could not complete the request. Please try again."
 
 
+def _response_hit_output_limit(response: Any) -> bool:
+    candidates = getattr(response, "candidates", None) or []
+    return bool(
+        candidates
+        and getattr(candidates[0], "finish_reason", None) == types.FinishReason.MAX_TOKENS
+    )
+
+
 class GeneratedBusinessIdea(BaseModel):
-    title: str = Field(..., description="Short, catchy name for a low-budget student software pilot")
-    category: str = Field(..., description="Short category such as Civic Tech, EdTech, Local Business SaaS, Automation, or Community Directory")
-    summary: str = Field(..., description="2-sentence actionable plan to build and launch a lightweight software MVP")
-    estimated_cost: str = Field(..., description="Realistic student startup cost range like '$0-$25 (free hosting + domain)'")
-    target_student_fit: str = Field(..., description="Skills or stack fit for a student developer")
+    title: str = Field(..., description="Short, catchy name for a realistic, low-budget business a high school student can start")
+    category: str = Field(..., description="Short 2-3 word plain-English category that a high schooler with zero business knowledge easily understands (e.g. 'Pet Care', 'Yard & Home', 'School & Tutoring', 'Sports & Gear', 'Food & Snacks', 'Tech Help', 'Local Events')")
+    summary: str = Field(..., description="2-sentence actionable plan to launch and get first local customers on a weekend or after school")
+    estimated_cost: str = Field(..., description="Realistic student startup cost range under $150, e.g. '$0-$30 (flyers + basic supplies)'")
+    target_student_fit: str = Field(..., description="Why this fits a high schooler's schedule and skills (no coding required unless it is a simple website)")
 
 
 class SeededProblem(BaseModel):
-    title: str = Field(..., description="Realistic local community problem solvable via software development")
-    description: str = Field(..., description="1-2 sentence explanation of the workflow gap or resident frustration")
-    category: str = Field(..., description="Short category like Civic Tech, EdTech, Local Business SaaS, Transit & Alerts, or Community Directory")
-    software_angle: str = Field(..., description="Concrete software product or automation that solves this problem")
-    tech_stack: str = Field(..., description="Lightweight student developer stack, e.g. 'Next.js + Supabase' or 'Python + SMS/Email Alerts'")
-    software_fit_score: int = Field(..., description="Integer from 7 to 10 indicating how strongly this can be solved by software")
+    title: str = Field(..., description="Realistic everyday local community problem or inconvenience in this town")
+    description: str = Field(..., description="1-2 sentence explanation of what neighbors, families, or students struggle with")
+    category: str = Field(..., description="Short 2-3 word plain-English category matching the topic (e.g. 'Pet Care', 'Yard & Home', 'School & Tutoring', 'Sports & Gear', 'Food & Snacks', 'Tech Help', 'Local Events', 'Rides & Errands')")
+    software_angle: str = Field(..., description="Concrete business or service idea a high schooler could start to solve this problem")
+    tech_stack: str = Field(..., description="What is needed to run it, e.g. 'Flyers + Nextdoor post', 'Basic lawn tools', or 'Simple booking page'")
+    software_fit_score: int = Field(..., description="Integer from 7 to 10 indicating how practical this is for a student entrepreneur")
 
 
 class SeededIdea(BaseModel):
-    title: str = Field(..., description="Low-budget student software MVP name")
-    category: str = Field(..., description="Short category matching the software domain")
-    summary: str = Field(..., description="2-sentence actionable plan to ship and test locally")
-    estimated_cost: str = Field(..., description="Realistic starter budget in USD equivalent, e.g. '$0-$25 (free tier hosting)'")
-    target_student_fit: str = Field(..., description="Best fit for a student software developer")
+    title: str = Field(..., description="Low-budget student business or side-hustle name")
+    category: str = Field(..., description="Short 2-3 word plain-English category matching the problem")
+    summary: str = Field(..., description="2-sentence actionable plan to start and test locally with neighbors or students")
+    estimated_cost: str = Field(..., description="Realistic starter budget in USD under $150, e.g. '$15-$40 (supplies + flyers)'")
+    target_student_fit: str = Field(..., description="Best fit for a high school student founder")
     solves_problem: str = Field(..., description="Exact title of one of the seeded problems it solves")
 
 
@@ -91,19 +99,19 @@ class SeededLocationBundle(BaseModel):
 class FilteredSoftwareProblem(BaseModel):
     is_software_solvable: bool = Field(
         ...,
-        description="True if the problem can be solved or automated with a web app, mobile app, alert bot, directory, extension, or SaaS tool.",
+        description="True if a high school student could realistically start a small local service, pop-up, rental, tutoring, or simple digital business around this problem.",
     )
     clean_title: str = Field(..., description="Clear, specific summary of the real community problem found in search")
-    clean_description: str = Field(..., description="2-sentence objective summary of what residents or local businesses are struggling with")
-    category: str = Field(..., description="One of: Civic Tech, Local Business SaaS, EdTech, Transit & Alerts, Marketplace, or Community Directory")
-    software_angle: str = Field(..., description="Specific software solution a student developer could build in 1-2 weeks")
-    tech_stack: str = Field(..., description="Practical low-cost tech stack (e.g. 'React + Firebase', 'Python + FastAPI + SMS', 'Chrome Extension')")
-    software_fit_score: int = Field(..., description="Integer from 1 to 10 indicating how directly software solves this problem")
+    clean_description: str = Field(..., description="2-sentence objective summary of what residents, parents, or local shops are struggling with")
+    category: str = Field(..., description="Invent a natural, plain-English 2-3 word category label that a high schooler with zero business knowledge understands (e.g. 'Yard & Home', 'Pet Care', 'School & Tutoring', 'Sports & Gear', 'Food & Snacks', 'Tech Help', 'Local Events', 'Helping Local Shops', 'Rides & Errands'). Never use jargon like SaaS, B2B, or Marketplace.")
+    software_angle: str = Field(..., description="Specific, practical business or service idea a high schooler could launch in a weekend (can be hands-on local service, pop-up, tutoring, resale, or a simple website/tool)")
+    tech_stack: str = Field(..., description="Simple tools or supplies needed to start (e.g. 'Printed flyers + text booking', 'Cleaning kit', or 'Simple website')")
+    software_fit_score: int = Field(..., description="Integer from 1 to 10 indicating how realistic and profitable this is for a high school student")
     community_source_label: str = Field(..., description="Where this discussion came from, e.g. 'r/Austin Reddit Discussion' or 'Local Forum Thread'")
     source_url: str = Field(default="", description="Exact URL from the search results if available, otherwise empty string")
-    mvp_idea_title: str = Field(..., description="Catchy name for a student software MVP solving this")
-    mvp_idea_summary: str = Field(..., description="2-sentence plan to build and validate the MVP with local users")
-    mvp_estimated_cost: str = Field(..., description="Realistic student hosting/API budget, e.g. '$0-$20/mo (Vercel/Supabase free tiers)'")
+    mvp_idea_title: str = Field(..., description="Catchy, approachable name for a student-run local business solving this")
+    mvp_idea_summary: str = Field(..., description="2-sentence plan to launch this business and get the first 5-10 paying local customers")
+    mvp_estimated_cost: str = Field(..., description="Realistic student startup budget under $150, e.g. '$20-$50 (basic supplies + flyers)'")
 
 
 class SoftwareSolvableBatch(BaseModel):
@@ -111,10 +119,10 @@ class SoftwareSolvableBatch(BaseModel):
 
 
 SEARCH_ANGLES = [
-    "housing, roommate finding, parking permits, neighborhood safety/lighting alerts, and local service directories",
-    "public transit delays, bike lane/trail conditions, city 311 ticketing, and municipal portal frustrations",
-    "local restaurants, food trucks, farmers markets, waitlist/reservation friction, and small shop visibility",
-    "university/college student life, study spaces, free tutoring, local events, and volunteer coordination",
+    "busy parents needing babysitting, after-school tutoring, pet sitting, dog walking, or senior tech setup help",
+    "homeowners needing lawn care, snow shoveling, leaf cleanup, trash bin washing, garage organizing, or moving help",
+    "youth sports gear swaps, bike repairs, local weekend events, car detailing, and neighborhood errands",
+    "local cafes, food trucks, and small neighborhood shops needing social media help, flyers, or weekend pop-up support",
 ]
 
 
@@ -150,7 +158,7 @@ def fetch_software_solvable_problems(
     exclude_titles: Optional[list[str]] = None,
 ) -> tuple[list[dict], list[dict], dict]:
     """
-    Fetches software-solvable community problems and MVP ideas for `location`.
+    Fetches real local community problems and student-friendly business ideas for `location`.
     Tries Gemini with Google Search Grounding first; if Search Grounding hits 429 quota,
     automatically falls back to a single standard Gemini structured-output call.
     """
@@ -185,8 +193,8 @@ def fetch_software_solvable_problems(
         search_prompt = (
             f"Use Google Search to find real Reddit threads and local community forum discussions "
             f"from residents of {location} about: {focus_angle}.\n\n"
-            f"Identify 4 distinct, specific everyday complaints or workflow bottlenecks in {location} where people "
-            "complain about broken websites, scattered information, manual scheduling, missing alerts, or outdated local listings.\n"
+            f"Identify 4 distinct, specific everyday frustrations or service shortages in {location} where residents, "
+            "parents, or local shop owners complain about unreliable help, high prices, or missing neighborhood services.\n"
             f"{avoid_block}"
         )
         grounded_response = client.models.generate_content(
@@ -212,8 +220,10 @@ def fetch_software_solvable_problems(
                 f"- {item['title']}: {item['uri']}" for item in grounding_links[:10]
             ) or "No direct URLs returned."
             filter_prompt = (
-                f"Convert the live community search findings below for {location} into 4 structured software-solvable problems "
-                "and matching student MVP ideas.\n"
+                f"Convert the live community search findings below for {location} into 4 structured local problems "
+                "and matching student-friendly business ideas (under $150 startup cost, mostly hands-on neighborhood services, "
+                "tutoring, rentals, events, or simple digital help—NOT all tech/coding apps). "
+                "Give each item a natural, plain-English 2-3 word category that a high schooler with zero business knowledge understands.\n"
                 f"VERIFIED SEARCH SOURCES:\n{links_context}\n\n"
                 f"LIVE COMMUNITY SEARCH FINDINGS:\n{grounded_notes}"
             )
@@ -221,9 +231,10 @@ def fetch_software_solvable_problems(
             source_label_suffix = f"Gemini Local Synthesis ({DEFAULT_MODEL})"
             filter_prompt = (
                 f"Generate 4 realistic, hyper-local community problems in {location} specifically focused on: {focus_angle}.\n"
-                "Each problem must reflect real neighborhood/city infrastructure, local transit, campus life, or independent "
-                f"small-business workflows specific to {location}, and must be directly solvable by a student developer building "
-                "a web app, mobile app, alert bot, directory, or automation tool (score 7-10).\n"
+                f"Each problem must reflect real neighborhood life, families, youth activities, or independent shops in {location}, "
+                "and must inspire a practical, low-cost business a high school student can start after school or on weekends "
+                "(under $150 budget—focus on real-world local services, pop-ups, rentals, tutoring, or simple local help, not just apps). "
+                "Assign each item a natural, plain-English 2-3 word category that a high schooler easily understands.\n"
                 f"{avoid_block}\n"
                 "Leave source_url empty if no verified URL is provided."
             )
@@ -233,10 +244,10 @@ def fetch_software_solvable_problems(
             model=DEFAULT_MODEL,
             contents=filter_prompt,
             config=types.GenerateContentConfig(
-                system_instruction="You extract real, hyper-local community problems into clean, non-duplicate software-solvable items.",
+                system_instruction="You extract real, hyper-local community problems into practical, beginner-friendly business ideas for high schoolers using plain-English categories without business jargon.",
                 response_mime_type="application/json",
                 response_schema=SoftwareSolvableBatch,
-                temperature=0.6,
+                temperature=0.65,
             ),
         )
         parsed: SoftwareSolvableBatch = structured_response.parsed
@@ -264,7 +275,7 @@ def fetch_software_solvable_problems(
                     "location": location,
                     "title": clean_title,
                     "description": item.clean_description.strip(),
-                    "category": item.category.strip() or "Civic Tech",
+                    "category": item.category.strip() or "Neighborhood Help",
                     "votes": max(8, 26 - len(filtered_probs) * 3),
                     "source": f"{item.community_source_label.strip()} • {source_label_suffix}",
                     "source_url": best_url,
@@ -281,11 +292,11 @@ def fetch_software_solvable_problems(
                 {
                     "id": i_id,
                     "location": location,
-                    "category": item.category.strip() or "Civic Tech",
+                    "category": item.category.strip() or "Neighborhood Help",
                     "title": item.mvp_idea_title.strip(),
                     "summary": item.mvp_idea_summary.strip(),
                     "estimated_cost": item.mvp_estimated_cost.strip(),
-                    "target_student_fit": f"Student developer ({item.tech_stack.strip()})",
+                    "target_student_fit": f"High school founder ({item.tech_stack.strip()})",
                     "solves_problem": clean_title,
                     "is_static_seed": False,
                     "sources": [
@@ -298,7 +309,7 @@ def fetch_software_solvable_problems(
             )
 
         if not filtered_probs:
-            raise ValueError("All extracted posts scored below 6 for software fit.")
+            raise ValueError("All extracted posts scored below 6 for student fit.")
 
         return filtered_probs, filtered_ideas, {
             "fetched_raw_count": len(parsed.evaluated_posts),
@@ -324,7 +335,7 @@ def _format_local_context(location: str, store: dict) -> str:
 
     problems_text = "\n".join(
         f"- [{p['category']}] {p['title']}: {p['description']} "
-        f"(Software Angle: {p.get('software_angle', 'Web/Automation MVP')} | Stack: {p.get('tech_stack', 'Full-stack web')} | Votes: {p.get('votes', 0)})"
+        f"(Business Angle: {p.get('software_angle', 'Local service or starter venture')} | Tools: {p.get('tech_stack', 'Basic starter kit')} | Votes: {p.get('votes', 0)})"
         for p in loc_problems
     ) or "None recorded yet."
 
@@ -338,8 +349,8 @@ def _format_local_context(location: str, store: dict) -> str:
 
     return (
         f"TARGET COMMUNITY: {location}\n"
-        f"SOFTWARE-SOLVABLE COMMUNITY PROBLEMS:\n{problems_text}\n\n"
-        f"EXISTING LOCAL SOFTWARE IDEAS & COMMUNITY RATINGS:\n{ideas_text}\n\n"
+        f"LOCAL COMMUNITY PROBLEMS:\n{problems_text}\n\n"
+        f"EXISTING LOCAL BUSINESS IDEAS & COMMUNITY RATINGS:\n{ideas_text}\n\n"
         f"PAST EVALUATION RATINGS IN {location}: {eval_stats['helpful']} helpful, {eval_stats['not_helpful']} not helpful."
     )
 
@@ -348,15 +359,15 @@ def _fallback_idea_evaluation(idea_text: str, location: str, history: list[dict]
     loc_problems = [p for p in store.get("problems", []) if p.get("location", "").lower() == location.lower()]
     top_problem_titles = [p["title"] for p in loc_problems[:2]]
     context_note = (
-        f"Matched against {len(loc_problems)} software-solvable community item(s) in {location}"
+        f"Matched against {len(loc_problems)} local community problem(s) in {location}"
         + (f" (including: {', '.join(top_problem_titles)})." if top_problem_titles else ".")
     )
 
-    cost_estimate = "$0–$25/mo (free tiers on Vercel/Render + Supabase + optional domain)"
-    feasibility = "High for a student developer — keep v1 scoped to one core workflow so you can ship in a weekend."
+    cost_estimate = "$15–$50 (flyers, basic supplies, and free social/text booking)"
+    feasibility = "High for a high school student — start small on weekends with 3–5 neighbors before spending extra money."
     refinement = (
-        f"Build a single-purpose web tool or automated alert bot for {location}, and share it directly in the "
-        "local community thread to get your first 10 real users."
+        f"Offer a clear, fixed-price starter package in {location} and share a simple flyer or post in local "
+        "neighborhood groups to land your first 5 paying customers."
     )
 
     reply = (
@@ -373,25 +384,25 @@ def _fallback_idea_evaluation(idea_text: str, location: str, history: list[dict]
         "refinement": refinement,
         "engine": "fallback",
         "sources": [
-            f"Patch Software Problem Pool ({location})",
-            "Student Software Feasibility Heuristic (Fallback)",
+            f"Patch Community Problem Pool ({location})",
+            "High School Founder Feasibility Heuristic (Fallback)",
         ],
     }
 
 
 def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], store: dict) -> dict:
-    """Evaluates a student software idea using Gemini with local community context and multi-turn memory."""
+    """Evaluates a student business idea using Gemini with local community context and multi-turn memory."""
     client = _get_client()
     if not client:
         return _fallback_idea_evaluation(idea_text, location, history, store)
 
     local_context = _format_local_context(location, store)
     system_instruction = (
-        "You are Patch AI, a practical software product mentor for student developers building low-budget "
-        "local software solutions ($0–$50 startup budget). Evaluate ideas honestly and concisely.\n\n"
+        "You are Patch AI, a supportive, practical startup mentor for high school students launching low-budget "
+        "local businesses ($0–$150 startup budget). Explain everything in plain, encouraging language with zero confusing business jargon.\n\n"
         "Rules:\n"
-        "1. Ground your evaluation in the provided software-solvable community problems for the selected city.\n"
-        "2. Suggest a concrete, lightweight tech stack and weekend MVP scope.\n"
+        "1. Ground your evaluation in the provided local community problems for the selected town.\n"
+        "2. Suggest realistic pricing, simple supplies/tools needed, and a weekend launch plan to get the first 5 customers.\n"
         "3. Never invent fake statistics. Cite the recorded local problem titles when relevant.\n\n"
         f"{local_context}"
     )
@@ -412,7 +423,7 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
         contents.append(
             types.Content(
                 role="user",
-                parts=[types.Part.from_text(text=f"Evaluate this student software idea for {location}: {idea_text}")],
+                parts=[types.Part.from_text(text=f"Evaluate this student business idea for {location}: {idea_text}")],
             )
         )
 
@@ -436,7 +447,7 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
             "engine": "Gemini",
             "model": model_used,
             "sources": [
-                f"Patch Software Problem Pool ({location})",
+                f"Patch Community Problem Pool ({location})",
                 f"Gemini ({model_used})",
             ],
         }
@@ -451,7 +462,7 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
 
 
 def chat_with_agent(message: str, location: str, history: list[dict], store: dict) -> dict:
-    """Answers a general user query with Gemini and relevant local software problem context."""
+    """Answers a general user query with Gemini and relevant local problem context."""
     client = _get_client()
     if not client:
         raise GeminiNotConfiguredError("Gemini is not configured.")
@@ -475,9 +486,11 @@ def chat_with_agent(message: str, location: str, history: list[dict], store: dic
     )
 
     system_instruction = (
-        "You are Patch Agent, a helpful software engineering mentor and local problem-solver. Help students turn "
-        "real community problems into shippable software MVPs (web apps, automations, extensions, APIs). Use Markdown "
-        "for readable formatting, recommend concrete tech stacks, and never invent fake local facts.\n\n"
+        "You are Patch Agent, a helpful entrepreneurship mentor for high school students. Help students turn "
+        "real neighborhood problems into practical, low-cost local businesses or simple tools they can run after school "
+        "or on weekends. Use plain English without business jargon, use Markdown for readable formatting, and never invent "
+        "fake local facts. Keep responses concise and proportional to the question. Always finish your sentences and close "
+        "any Markdown formatting.\n\n"
         f"{_format_local_context(location, store)}"
     )
 
@@ -489,12 +502,19 @@ def chat_with_agent(message: str, location: str, history: list[dict], store: dic
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction,
                 temperature=0.6,
-                max_output_tokens=900,
+                max_output_tokens=2048,
             ),
         )
         reply_text = (response.text or "").strip()
         if not reply_text:
             raise ValueError("Empty Gemini response")
+        if _response_hit_output_limit(response):
+            raise GeminiRequestError(
+                "Gemini's response was too long to finish. Please ask a shorter question and try again.",
+                status_code=502,
+            )
+    except GeminiRequestError:
+        raise
     except Exception as exc:
         status = getattr(exc, "code", "unknown")
         print(f"[ai.py] Gemini Agent failed ({type(exc).__name__}, status={status}).")
@@ -515,18 +535,18 @@ def generate_idea_from_feedback(
     anon_id: str,
     next_idea_id: str,
 ) -> dict:
-    """Uses Gemini structured outputs to turn newly submitted community feedback into a software MVP idea."""
+    """Uses Gemini structured outputs to turn newly submitted community feedback into a student business idea."""
     client = _get_client()
-    clean_category = category.strip() or "Civic Tech"
+    clean_category = category.strip() or "Neighborhood Help"
 
     fallback_idea = {
         "id": next_idea_id,
         "location": location,
         "category": clean_category,
-        "title": f"Software MVP for: {title[:55]}",
-        "summary": f"Lightweight web app or automated alert tool addressing '{title}' for residents in {location}.",
-        "estimated_cost": "$0–$25 (free cloud hosting + optional domain)",
-        "target_student_fit": "Student developer comfortable with full-stack web or automation scripts",
+        "title": f"Local Service for: {title[:55]}",
+        "summary": f"A weekend student-run service or local helper addressing '{title}' for neighbors in {location}.",
+        "estimated_cost": "$15–$40 (basic supplies + flyers)",
+        "target_student_fit": "High school founder looking for a flexible weekend side hustle",
         "solves_problem": title,
         "is_static_seed": False,
         "sources": [f"Patch Feedback Form ({anon_id})"],
@@ -542,7 +562,7 @@ def generate_idea_from_feedback(
         f"- Category: {clean_category}\n"
         f"- Problem Title: {title}\n"
         f"- Details: {description}\n\n"
-        "Design a realistic, low-budget ($0–$50) software development MVP (web app, Chrome extension, scraper/alert bot, or booking portal) that solves this problem."
+        "Design a realistic, low-budget ($0–$150) business or neighborhood service that a high school student could start to solve this problem."
     )
 
     try:
@@ -551,7 +571,7 @@ def generate_idea_from_feedback(
             model=DEFAULT_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction="You design practical, low-cost student software MVPs based on real neighborhood needs.",
+                system_instruction="You design practical, low-cost student businesses based on real neighborhood needs using simple, jargon-free categories.",
                 response_mime_type="application/json",
                 response_schema=GeneratedBusinessIdea,
                 temperature=0.4,
@@ -588,32 +608,48 @@ def seed_location_content(location: str, next_prob_num: int, next_idea_num: int)
         {
             "id": f"prob-{next_prob_num}",
             "location": location,
-            "title": f"Residents in {city} struggle to track real-time public library room & community court availability",
-            "description": "Booking slots are buried across clunky municipal pages with no unified search or cancellation alerts.",
-            "category": "Civic Tech",
-            "votes": 14,
-            "source": f"Patch Software Problem Seed ({location})",
+            "title": f"Busy parents and seniors in {city} struggle to find reliable weekend help with yard work and trash-bin cleaning",
+            "description": "Large landscaping companies charge steep monthly contracts, leaving homeowners stuck when they just need quick weekend cleanup or bin washing.",
+            "category": "Yard & Home",
+            "votes": 16,
+            "source": f"Patch Community Seed ({location})",
             "source_url": "",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Build a unified availability aggregator with instant email/SMS slot-opening notifications.",
-            "tech_stack": "Python + FastAPI + React + Cron Scraper",
+            "software_angle": "Offer a flat-rate weekend trash-bin sanitization and yard tidy-up route on your block.",
+            "tech_stack": "Hose, biodegradable cleaner + neighborhood flyers",
             "software_fit_score": 9,
             "replies": [],
         },
         {
             "id": f"prob-{next_prob_num + 1}",
             "location": location,
-            "title": f"Independent local shops in {city} lack live inventory, hours, and waitlist visibility online",
-            "description": "Customers frequently arrive to outdated hours or sold-out items because small shops don't update their sites.",
-            "category": "Local Business SaaS",
-            "votes": 11,
-            "source": f"Patch Software Problem Seed ({location})",
+            "title": f"Elementary and middle school families in {city} want affordable after-school tutoring and sports coaching",
+            "description": "Private tutoring centers charge $70+/hour, while younger kids respond great to relatable high school mentors.",
+            "category": "School & Tutoring",
+            "votes": 14,
+            "source": f"Patch Community Seed ({location})",
             "source_url": "",
             "is_static_seed": True,
             "software_solvable": True,
-            "software_angle": "Create a one-tap SMS-to-web status updater so shop owners can update hours/stock via text message.",
-            "tech_stack": "Next.js + Supabase + Twilio SMS Webhook",
+            "software_angle": "Start a 1-on-1 library homework club or weekend beginner sports skills clinic for younger kids.",
+            "tech_stack": "Study guides + parent group flyer",
+            "software_fit_score": 9,
+            "replies": [],
+        },
+        {
+            "id": f"prob-{next_prob_num + 2}",
+            "location": location,
+            "title": f"Local family-owned cafes and shops in {city} struggle to keep up with Instagram Reels and TikTok",
+            "description": "Independent shop owners are too busy running the counter to film short videos that bring in local foot traffic.",
+            "category": "Helping Local Shops",
+            "votes": 12,
+            "source": f"Patch Community Seed ({location})",
+            "source_url": "",
+            "is_static_seed": True,
+            "software_solvable": True,
+            "software_angle": "Sell a $75/month '4 Short Videos' starter pack filmed on your phone after school.",
+            "tech_stack": "Smartphone camera + CapCut",
             "software_fit_score": 9,
             "replies": [],
         },
@@ -623,28 +659,42 @@ def seed_location_content(location: str, next_prob_num: int, next_idea_num: int)
         {
             "id": f"idea-{next_idea_num}",
             "location": location,
-            "category": "Civic Tech",
-            "title": f"{city} Open-Slot Finder & Alert Bot",
-            "summary": f"Scrape public booking calendars in {location} into one fast mobile-friendly search page with instant cancellation alerts.",
-            "estimated_cost": "$0–$15/mo (free tier hosting + domain)",
-            "target_student_fit": "Student developer familiar with Python scrapers and lightweight web frontends",
+            "category": "Yard & Home",
+            "title": f"{city} Curbside Bin Wash & Weekend Yard Tidy",
+            "summary": f"Charge $20 per house in {location} to pressure-wash and deodorize smelly curbside trash cans and bag up yard branches on Saturday mornings.",
+            "estimated_cost": "$25–$45 (scrub brush, soap, flyers)",
+            "target_student_fit": "High schooler with 3–4 free hours on Saturday mornings",
             "solves_problem": fallback_problems[0]["title"],
             "is_static_seed": True,
-            "sources": [f"Patch Software Problem Seed ({location})"],
+            "sources": [f"Patch Community Seed ({location})"],
             "helpful_count": 1,
             "not_helpful_count": 0,
         },
         {
             "id": f"idea-{next_idea_num + 1}",
             "location": location,
-            "category": "Local Business SaaS",
-            "title": "Text-to-Update Storefront Status Widget",
-            "summary": f"Give independent cafes and shops in {location} a simple link and SMS command that updates their live hours and daily specials automatically.",
-            "estimated_cost": "$0–$20/mo (Vercel/Supabase free tier + SMS webhook)",
-            "target_student_fit": "Full-stack web developer looking for B2B SaaS validation",
+            "category": "School & Tutoring",
+            "title": "After-School Homework & Study Buddy Sessions",
+            "summary": f"Host $25/hour 1-on-1 math, reading, or science tutoring sessions at the {city} public library for elementary and middle schoolers.",
+            "estimated_cost": "$0–$15 (printed flyers for parent boards)",
+            "target_student_fit": "Honor roll or patient high school student good at explaining classwork",
             "solves_problem": fallback_problems[1]["title"],
             "is_static_seed": True,
-            "sources": [f"Patch Software Problem Seed ({location})"],
+            "sources": [f"Patch Community Seed ({location})"],
+            "helpful_count": 1,
+            "not_helpful_count": 0,
+        },
+        {
+            "id": f"idea-{next_idea_num + 2}",
+            "location": location,
+            "category": "Helping Local Shops",
+            "title": "Main Street Short-Form Video & Flyer Starter Pack",
+            "summary": f"Walk into 10 independent shops in {city} and offer to film and edit 4 short Instagram/TikTok videos a month for $75.",
+            "estimated_cost": "$0 (use your phone + free CapCut app)",
+            "target_student_fit": "Creative student who knows what trends on short-form video",
+            "solves_problem": fallback_problems[2]["title"],
+            "is_static_seed": True,
+            "sources": [f"Patch Community Seed ({location})"],
             "helpful_count": 1,
             "not_helpful_count": 0,
         },
