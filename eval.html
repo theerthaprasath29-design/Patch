@@ -334,6 +334,40 @@
     let isSending = false;
     let lastEnteredIdeaText = "";
 
+    async function loadChatSession() {
+      const { client, user, error } = await window.patchAuthReady;
+      if (error || !client || !user) throw error || new Error("Please sign in to load chat history.");
+
+      const { data, error: loadError } = await client
+        .from("chat_sessions")
+        .select("messages")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (loadError) throw loadError;
+      chatHistory = Array.isArray(data?.messages)
+        ? data.messages.filter((turn) =>
+            turn &&
+            (turn.role === "user" || turn.role === "assistant") &&
+            typeof turn.content === "string"
+          )
+        : [];
+    }
+
+    async function saveChatSession() {
+      const { client, user, error } = await window.patchAuthReady;
+      if (error || !client || !user) throw error || new Error("Please sign in to save chat history.");
+
+      const { error: saveError } = await client.from("chat_sessions").upsert(
+        {
+          user_id: user.id,
+          messages: chatHistory,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+      if (saveError) throw saveError;
+    }
+
     function syncSidebar() {
       const frame = document.getElementById("sidebarFrame");
       if (frame && frame.contentWindow) {
@@ -511,6 +545,12 @@
       renderChat(true);
 
       try {
+        await saveChatSession();
+      } catch (error) {
+        document.getElementById("engineStatus").textContent = `Chat history was not saved: ${error.message}`;
+      }
+
+      try {
         const res = await fetch("/api/agent", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -541,16 +581,26 @@
       } finally {
         isSending = false;
         sendBtn.disabled = false;
+        try {
+          await saveChatSession();
+        } catch (error) {
+          document.getElementById("engineStatus").textContent = `Chat history was not saved: ${error.message}`;
+        }
         renderChat(false);
         input.focus();
       }
     }
 
-    function clearChat() {
+    async function clearChat() {
       chatHistory = [];
       lastEnteredIdeaText = "";
       document.getElementById("chatInput").value = "";
       renderChat(false);
+      try {
+        await saveChatSession();
+      } catch (error) {
+        document.getElementById("engineStatus").textContent = `Could not clear saved chat history: ${error.message}`;
+      }
     }
 
     async function rateEvaluation(helpful) {
@@ -589,6 +639,9 @@
     });
 
     async function initPage() {
+      const auth = await window.patchAuthReady;
+      if (auth.error || !auth.user) return;
+
       const params = new URLSearchParams(window.location.search);
       const passedLocation = params.get("location");
       const passedIdea = params.get("idea");
@@ -598,6 +651,7 @@
       const shouldAutorun = params.get("autorun") === "1";
 
       await loadState(passedLocation || null);
+      await loadChatSession();
       renderChat(false);
 
       if (passedIdea) {
@@ -620,7 +674,9 @@
       }
     }
 
-    initPage();
+    initPage().catch((error) => {
+      document.getElementById("engineStatus").textContent = `Could not load chat: ${error.message}`;
+    });
   </script>
   <script src="/map-picker.js?v=15"></script>
 </body>

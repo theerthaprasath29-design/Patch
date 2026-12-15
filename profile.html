@@ -187,7 +187,7 @@
               <div class="avatar-circle" id="profileAvatar">P</div>
               <div>
                 <h2 style="margin:0; font-size:1.3rem;" id="profileName">Student Founder</h2>
-                <p class="meta" id="profileEmail">Guest session &bull; Sign in to sync across devices</p>
+                <p class="meta" id="profileEmail">Loading your Supabase profile...</p>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -225,56 +225,61 @@
       teamed_up: "&#129309;",
     };
 
-    function getCurrentUser() {
+    async function signOutUser() {
       try {
-        return JSON.parse(localStorage.getItem("patch_user") || "null");
-      } catch (e) {
-        return null;
+        await window.patchSignOut();
+      } catch (error) {
+        window.alert(`Could not sign out: ${error.message}`);
       }
-    }
-
-    function signOutUser() {
-      localStorage.removeItem("patch_user");
-      window.location.href = "/signin.html";
     }
 
     async function loadProfile() {
-      const user = getCurrentUser();
-      const email = user && user.email ? user.email : "guest";
-      if (user) {
-        const displayName = user.name || user.email.split("@")[0];
+      const grid = document.getElementById("achievementsGrid");
+      try {
+        const { client, user, error: authError } = await window.patchAuthReady;
+        if (authError || !client || !user) throw authError || new Error("Please sign in to view your profile.");
+
+        const { data: profile, error: profileError } = await client
+          .from("profiles")
+          .select("display_name, avatar_url")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (profileError) throw profileError;
+
+        const displayName = profile?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Founder";
         document.getElementById("profileName").textContent = displayName;
-        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profileEmail").textContent = user.email || "Signed in with Google";
         document.getElementById("profileAvatar").textContent = displayName.slice(0, 2).toUpperCase();
         document.getElementById("signInLink").style.display = "none";
         document.getElementById("signOutBtn").style.display = "inline-block";
+
+        const [achRes, stateRes] = await Promise.all([fetch("/api/achievements"), fetch("/api/state")]);
+        const achData = await achRes.json();
+        const stateData = await stateRes.json();
+        if (!achRes.ok) throw new Error(achData.detail || "Could not load achievements.");
+        if (!stateRes.ok) throw new Error(stateData.detail || "Could not load saved ventures.");
+
+        const frame = document.getElementById("sidebarFrame");
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage(
+            {
+              type: "patch:stateSynced",
+              count: (stateData.saved_idea_ids || []).length,
+              locations: stateData.locations,
+              selected_location: stateData.selected_location,
+            },
+            "*"
+          );
+        }
+
+        renderAchievements(achData.achievements || []);
+        renderSaved(stateData.all_ideas || [], stateData.saved_idea_ids || []);
+      } catch (error) {
+        grid.textContent = `Could not load your profile: ${error.message}`;
       }
-
-      const [achRes, stateRes] = await Promise.all([
-        fetch(`/api/achievements?user_email=${encodeURIComponent(email)}`),
-        fetch("/api/state"),
-      ]);
-      const achData = await achRes.json();
-      const stateData = await stateRes.json();
-
-      const frame = document.getElementById("sidebarFrame");
-      if (frame && frame.contentWindow) {
-        frame.contentWindow.postMessage(
-          {
-            type: "patch:stateSynced",
-            count: (stateData.saved_idea_ids || []).length,
-            locations: stateData.locations,
-            selected_location: stateData.selected_location,
-          },
-          "*"
-        );
-      }
-
-      renderAchievements(achData.achievements || [], email);
-      renderSaved(stateData.all_ideas || [], stateData.saved_idea_ids || []);
     }
 
-    function renderAchievements(list, email) {
+    function renderAchievements(list) {
       const grid = document.getElementById("achievementsGrid");
       const unlockedCount = list.filter((a) => a.unlocked).length;
       document.getElementById("achProgressPill").textContent = `${unlockedCount} / ${list.length} Unlocked`;
@@ -291,7 +296,7 @@
                 <h3>${escapeHtml(a.title)}</h3>
                 <p class="meta">${escapeHtml(a.description)}</p>
               </div>
-              <button type="button" class="${a.unlocked ? "" : "primary"}" onclick="toggleBadge('${escapeHtml(email)}', '${escapeHtml(a.badge_key)}', ${!a.unlocked})">
+              <button type="button" class="${a.unlocked ? "" : "primary"}" onclick="toggleBadge('${escapeHtml(a.badge_key)}', ${!a.unlocked})">
                 ${a.unlocked ? "Mark Incomplete" : "Claim Achievement"}
               </button>
             </div>
@@ -300,15 +305,18 @@
         .join("");
     }
 
-    async function toggleBadge(email, badgeKey, unlockState) {
-      const res = await fetch("/api/achievements/toggle", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_email: email, badge_key: badgeKey, unlocked: unlockState }),
-      });
-      if (res.ok) {
+    async function toggleBadge(badgeKey, unlockState) {
+      try {
+        const res = await fetch("/api/achievements/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ badge_key: badgeKey, unlocked: unlockState }),
+        });
         const data = await res.json();
-        renderAchievements(data.achievements || [], email);
+        if (!res.ok) throw new Error(data.detail || "Could not update this achievement.");
+        renderAchievements(data.achievements || []);
+      } catch (error) {
+        window.alert(error.message);
       }
     }
 

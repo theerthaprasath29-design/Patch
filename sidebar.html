@@ -268,14 +268,13 @@
       } catch {}
     }
 
-    function updateAuthLabel() {
-      try {
-        const user = JSON.parse(localStorage.getItem("patch_user") || "null");
-        const label = document.getElementById("authLinkLabel");
-        if (label && user && (user.name || user.email)) {
-          label.textContent = user.name || user.email;
-        }
-      } catch {}
+    async function updateAuthLabel() {
+      const { user, error } = await window.patchAuthReady;
+      const label = document.getElementById("authLinkLabel");
+      const authLink = document.getElementById("nav-auth");
+      if (error || !user || !label || !authLink) return;
+      label.textContent = user.email || user.user_metadata?.full_name || "Signed in";
+      authLink.href = "/profile.html";
     }
 
     function escapeHtml(str) {
@@ -298,7 +297,7 @@
 
     async function initSidebar() {
       highlightActiveNav();
-      updateAuthLabel();
+      await updateAuthLabel();
       const savedLoc = localStorage.getItem("patch_selected_location");
       populateLocations(null, savedLoc);
       try {

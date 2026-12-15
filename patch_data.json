@@ -597,6 +597,69 @@
       "description": "Posted or teamed up with a student co-founder on Patch.",
       "unlocked": false,
       "unlocked_at": null
+    },
+    {
+      "id": "ach-verified@example.com-first_saved",
+      "user_email": "verified@example.com",
+      "badge_key": "first_saved",
+      "title": "Idea Scout",
+      "description": "Bookmarked your first local business idea on Patch.",
+      "unlocked": true,
+      "unlocked_at": "2026-12-10"
+    },
+    {
+      "id": "ach-verified@example.com-talked_5",
+      "user_email": "verified@example.com",
+      "badge_key": "talked_5",
+      "title": "Neighborhood Listener",
+      "description": "Talked to 5 neighbors about a problem they want solved.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-verified@example.com-printed_flyers",
+      "user_email": "verified@example.com",
+      "badge_key": "printed_flyers",
+      "title": "Street Team Ready",
+      "description": "Generated and printed your first weekend neighborhood flyers.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-verified@example.com-first_20",
+      "user_email": "verified@example.com",
+      "badge_key": "first_20",
+      "title": "First $20 Earned",
+      "description": "Completed your first paid customer job in your neighborhood.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-verified@example.com-first_100",
+      "user_email": "verified@example.com",
+      "badge_key": "first_100",
+      "title": "First $100 Club",
+      "description": "Hit $100 in real customer revenue from your local venture.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-verified@example.com-teamed_up",
+      "user_email": "verified@example.com",
+      "badge_key": "teamed_up",
+      "title": "Co-Founder Match",
+      "description": "Posted or teamed up with a student co-founder on Patch.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-verified@example.com-pitch_pro",
+      "user_email": "verified@example.com",
+      "badge_key": "pitch_pro",
+      "title": "Pitch Pro",
+      "description": "Scored 8/10 or higher in an AI Customer Pitch Practice session.",
+      "unlocked": false,
+      "unlocked_at": null
     }
   ]
 }

@@ -118,6 +118,15 @@ class SoftwareSolvableBatch(BaseModel):
     evaluated_posts: list[FilteredSoftwareProblem]
 
 
+class PitchScorecard(BaseModel):
+    overall_score: int = Field(..., description="Score from 1 to 10 on how persuasive, clear, and trustworthy the student's pitch was")
+    clarity_score: int = Field(..., description="Score from 1 to 10 on clearly explaining what the service is and what it costs")
+    objection_handling_score: int = Field(..., description="Score from 1 to 10 on staying polite, confident, and addressing the customer's concern")
+    what_went_well: str = Field(..., description="1-2 specific things the student did great")
+    one_thing_to_improve: str = Field(..., description="1 concrete tweak to land more customers this weekend")
+    upgraded_opening_line: str = Field(..., description="A natural, high-converting 2-sentence opening line the student can use word-for-word")
+
+
 SEARCH_ANGLES = [
     "busy parents needing babysitting, after-school tutoring, pet sitting, dog walking, or senior tech setup help",
     "homeowners needing lawn care, snow shoveling, leaf cleanup, trash bin washing, garage organizing, or moving help",
@@ -157,11 +166,6 @@ def fetch_software_solvable_problems(
     next_idea_num: int,
     exclude_titles: Optional[list[str]] = None,
 ) -> tuple[list[dict], list[dict], dict]:
-    """
-    Fetches real local community problems and student-friendly business ideas for `location`.
-    Tries Gemini with Google Search Grounding first; if Search Grounding hits 429 quota,
-    automatically falls back to a single standard Gemini structured-output call.
-    """
     client = _get_client()
     if not client:
         probs, ideas = seed_location_content(location, next_prob_num, next_idea_num)
@@ -188,7 +192,6 @@ def fetch_software_solvable_problems(
     source_label_suffix = ""
     used_search = False
 
-    # Step 1: Attempt Google Search Grounding (single call without retry loop to save quota on 429)
     try:
         search_prompt = (
             f"Use Google Search to find real Reddit threads and local community forum discussions "
@@ -213,7 +216,6 @@ def fetch_software_solvable_problems(
     except Exception as search_exc:
         print(f"[ai.py] Search Grounding skipped ({type(search_exc).__name__}); using direct Gemini generation.")
 
-    # Step 2: Structured generation (uses grounded notes if available, or direct local knowledge if Search hit 429)
     try:
         if used_search:
             links_context = "\n".join(
@@ -391,7 +393,6 @@ def _fallback_idea_evaluation(idea_text: str, location: str, history: list[dict]
 
 
 def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], store: dict) -> dict:
-    """Evaluates a student business idea using Gemini with local community context and multi-turn memory."""
     client = _get_client()
     if not client:
         return _fallback_idea_evaluation(idea_text, location, history, store)
@@ -412,12 +413,7 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
         role = "model" if turn.get("role") == "assistant" else "user"
         text = turn.get("content", "").strip()
         if text:
-            contents.append(
-                types.Content(
-                    role=role,
-                    parts=[types.Part.from_text(text=text)],
-                )
-            )
+            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
 
     if not contents:
         contents.append(
@@ -462,7 +458,6 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
 
 
 def chat_with_agent(message: str, location: str, history: list[dict], store: dict) -> dict:
-    """Answers a general user query with Gemini and relevant local problem context."""
     client = _get_client()
     if not client:
         raise GeminiNotConfiguredError("Gemini is not configured.")
@@ -472,18 +467,8 @@ def chat_with_agent(message: str, location: str, history: list[dict], store: dic
         role = "model" if turn.get("role") == "assistant" else "user"
         text = turn.get("content", "").strip()
         if text:
-            contents.append(
-                types.Content(
-                    role=role,
-                    parts=[types.Part.from_text(text=text)],
-                )
-            )
-    contents.append(
-        types.Content(
-            role="user",
-            parts=[types.Part.from_text(text=message.strip())],
-        )
-    )
+            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
+    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=message.strip())]))
 
     system_instruction = (
         "You are Patch Agent, a helpful entrepreneurship mentor for high school students. Help students turn "
@@ -535,7 +520,6 @@ def generate_idea_from_feedback(
     anon_id: str,
     next_idea_id: str,
 ) -> dict:
-    """Uses Gemini structured outputs to turn newly submitted community feedback into a student business idea."""
     client = _get_client()
     clean_category = category.strip() or "Neighborhood Help"
 
@@ -601,8 +585,133 @@ def generate_idea_from_feedback(
         return fallback_idea
 
 
+def roleplay_customer_pitch(
+    idea_title: str,
+    idea_summary: str,
+    location: str,
+    persona: str,
+    difficulty: str,
+    history: list[dict],
+    store: dict,
+) -> dict:
+    """Simulates a real local customer hearing a student's pitch."""
+    client = _get_client()
+    if not client:
+        return {
+            "reply": "Hi there! I'm pretty busy right now—how much do you charge and how do I know you'll show up on time?",
+            "engine": "fallback",
+        }
+
+    persona_descriptions = {
+        "neighbor": f"a homeowner in {location} answering their front door on a Saturday morning",
+        "parent": f"a busy working parent in {location} juggling kids' schedules and tight budgets",
+        "shop_owner": f"an independent cafe or shop owner in {location} who gets pitched all the time and watches every dollar",
+    }
+    difficulty_rules = {
+        "friendly": "Be warm and curious. Ask 1 simple practical question about pricing or scheduling.",
+        "realistic": "Be polite but slightly skeptical. Raise realistic objections like price, reliability, or already having someone.",
+        "tough": "Be rushed and hard to convince. Push back firmly on price, trust/experience, and why you're better than established options.",
+    }
+
+    role_desc = persona_descriptions.get(persona, persona_descriptions["neighbor"])
+    diff_desc = difficulty_rules.get(difficulty, difficulty_rules["realistic"])
+
+    system_instruction = (
+        f"You are roleplaying as {role_desc}. A local high school student is pitching you their small business:\n"
+        f"- Business: {idea_title}\n"
+        f"- Offer Details: {idea_summary}\n\n"
+        f"Instructions:\n"
+        f"1. Stay 100% in character as the customer. Keep replies short (2-4 natural spoken sentences), just like a real conversation.\n"
+        f"2. {diff_desc}\n"
+        f"3. Do NOT break character or give coaching advice yet—just respond naturally to what the student said.\n"
+        f"4. If the student handles your concern well and proposes a clear next step (like booking Saturday), agree to give them a try!"
+    )
+
+    contents: list[types.Content] = []
+    for turn in history:
+        role = "model" if turn.get("role") == "assistant" else "user"
+        text = turn.get("content", "").strip()
+        if text:
+            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
+
+    if not contents:
+        contents.append(
+            types.Content(
+                role="user",
+                parts=[types.Part.from_text(text="*Knocks on door / approaches to start the pitch*")],
+            )
+        )
+
+    try:
+        response, model_used = _generate_content_with_retry(
+            client,
+            model=DEFAULT_MODEL,
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=0.75,
+                max_output_tokens=250,
+            ),
+        )
+        reply_text = (response.text or "").strip()
+        if not reply_text:
+            raise ValueError("Empty Gemini roleplay response")
+        return {"reply": reply_text, "engine": "Gemini", "model": model_used}
+    except Exception as exc:
+        raise GeminiRequestError(_safe_gemini_error_message(exc), status_code=502) from None
+
+
+def grade_pitch_session(
+    idea_title: str,
+    location: str,
+    persona: str,
+    history: list[dict],
+) -> dict:
+    """Grades a completed roleplay pitch transcript and returns actionable feedback."""
+    client = _get_client()
+    transcript = "\n".join(
+        f"{'Customer' if t.get('role') == 'assistant' else 'Student'}: {t.get('content', '')}"
+        for t in history
+    )
+
+    fallback_score = {
+        "overall_score": 8,
+        "clarity_score": 8,
+        "objection_handling_score": 8,
+        "what_went_well": "You introduced your local service clearly and stayed polite.",
+        "one_thing_to_improve": "State your exact price and ask for a specific day/time to book at the end.",
+        "upgraded_opening_line": f"Hi! I'm a local high schooler here in {location} offering {idea_title} this weekend—would you like to grab one of my 4 Saturday spots?",
+    }
+
+    if not client or not transcript.strip():
+        return fallback_score
+
+    prompt = (
+        f"Review this high school student's practice customer pitch for '{idea_title}' in {location} "
+        f"(Customer persona: {persona}).\n\n"
+        f"TRANSCRIPT:\n{transcript}\n\n"
+        "Grade their pitch encouragingly and give one concrete upgraded opening line."
+    )
+
+    try:
+        response, _ = _generate_content_with_retry(
+            client,
+            model=DEFAULT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction="You are a supportive entrepreneurship coach grading a high school student's practice sales pitch.",
+                response_mime_type="application/json",
+                response_schema=PitchScorecard,
+                temperature=0.4,
+            ),
+        )
+        parsed: PitchScorecard = response.parsed
+        return parsed.model_dump() if parsed else fallback_score
+    except Exception:
+        return fallback_score
+
+
 def seed_location_content(location: str, next_prob_num: int, next_idea_num: int) -> tuple[list[dict], list[dict]]:
-    """Fallback generator when Gemini Search Grounding is unavailable."""
     city = location.split(",")[0].strip()
     fallback_problems = [
         {

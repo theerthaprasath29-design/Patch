@@ -5,8 +5,9 @@ import os
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from ai import (
@@ -16,6 +17,8 @@ from ai import (
     evaluate_idea_with_ai,
     fetch_software_solvable_problems,
     generate_idea_from_feedback,
+    grade_pitch_session,
+    roleplay_customer_pitch,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -23,6 +26,53 @@ DATA_FILE = BASE_DIR / "patch_data.json"
 NO_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
 
 app = FastAPI(title="Patch — Real Community Problems & Local Business Ideas")
+
+
+@app.middleware("http")
+async def authenticate_api_requests(request: Request, call_next):
+    if not request.url.path.startswith("/api/"):
+        return await call_next(request)
+
+    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    supabase_key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY", "")
+    if not supabase_url or not supabase_key:
+        return JSONResponse(
+            {"detail": "Supabase authentication is not configured on the server."},
+            status_code=503,
+        )
+
+    scheme, _, access_token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not access_token:
+        return JSONResponse({"detail": "Sign in is required."}, status_code=401)
+
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            response = await client.get(
+                f"{supabase_url}/auth/v1/user",
+                headers={
+                    "apikey": supabase_key,
+                    "Authorization": f"Bearer {access_token}",
+                },
+            )
+    except httpx.RequestError:
+        return JSONResponse(
+            {"detail": "Could not verify the Supabase session. Please try again."},
+            status_code=503,
+        )
+
+    if response.status_code != 200:
+        return JSONResponse({"detail": "Your session is invalid or expired. Please sign in again."}, status_code=401)
+
+    try:
+        user = response.json()
+    except ValueError:
+        return JSONResponse({"detail": "Supabase returned an invalid session response."}, status_code=502)
+    if not isinstance(user, dict) or not user.get("id"):
+        return JSONResponse({"detail": "Supabase returned an invalid session response."}, status_code=502)
+
+    request.state.auth_user = user
+    return await call_next(request)
+
 
 STANDARD_CATEGORIES = [
     "Local & Personal Services",
@@ -331,6 +381,15 @@ DEFAULT_DATA = {
             "unlocked": False,
             "unlocked_at": None,
         },
+        {
+            "id": "ach-7",
+            "user_email": "guest",
+            "badge_key": "pitch_pro",
+            "title": "Pitch Pro",
+            "description": "Scored 8/10 or higher in an AI Customer Pitch Practice session.",
+            "unlocked": False,
+            "unlocked_at": None,
+        },
     ],
 }
 
@@ -380,16 +439,14 @@ def anonymize_label(raw_text: str) -> str:
     return f"ANON-{digest}"
 
 
-def _hash_password(password: str, salt: str) -> str:
-    return hashlib.sha256(f"{salt}:{password}".encode("utf-8")).hexdigest()
-
-
 def _ensure_user_achievements(store: dict, user_email: str) -> list[dict]:
     email_key = (user_email or "guest").strip().lower() or "guest"
     all_ach = store.setdefault("achievements", [])
     user_items = [a for a in all_ach if a.get("user_email") == email_key]
-    if not user_items:
-        for template in DEFAULT_DATA["achievements"]:
+    existing_keys = {a.get("badge_key") for a in user_items}
+    changed = False
+    for template in DEFAULT_DATA["achievements"]:
+        if template["badge_key"] not in existing_keys:
             item = {
                 **template,
                 "id": f"ach-{email_key}-{template['badge_key']}",
@@ -397,21 +454,13 @@ def _ensure_user_achievements(store: dict, user_email: str) -> list[dict]:
             }
             all_ach.append(item)
             user_items.append(item)
+            changed = True
+    if changed:
         save_store(store)
     return user_items
 
 
 # --- Pydantic Models ---
-
-class AuthSignupRequest(BaseModel):
-    name: str = Field(default="", max_length=60)
-    email: str = Field(..., min_length=4, max_length=120)
-    password: str = Field(..., min_length=6, max_length=120)
-
-
-class AuthLoginRequest(BaseModel):
-    email: str = Field(..., min_length=4, max_length=120)
-    password: str = Field(..., min_length=6, max_length=120)
 
 
 class FeedbackCreate(BaseModel):
@@ -492,23 +541,60 @@ class CofounderPostCreate(BaseModel):
 
 
 class AchievementToggleRequest(BaseModel):
-    user_email: str = Field(default="guest", max_length=120)
     badge_key: str = Field(..., min_length=2, max_length=60)
     unlocked: bool = True
 
 
+class PitchTurnRequest(BaseModel):
+    location: str = Field(..., min_length=2, max_length=80)
+    idea_title: str = Field(..., min_length=2, max_length=160)
+    idea_summary: str = Field(default="", max_length=1200)
+    persona: Literal["neighbor", "parent", "shop_owner"] = "neighbor"
+    difficulty: Literal["friendly", "realistic", "tough"] = "realistic"
+    message: Optional[str] = Field(default=None, max_length=1500)
+    history: list[dict] = Field(default_factory=list, max_length=20)
+
+
+class PitchGradeRequest(BaseModel):
+    location: str = Field(..., min_length=2, max_length=80)
+    idea_title: str = Field(..., min_length=2, max_length=160)
+    persona: str = "neighbor"
+    history: list[dict] = Field(default_factory=list, max_length=20)
+
+
 # --- HTML Frontend Component Routes ---
 
-def _safe_file_response(primary_name: str, fallback_name: Optional[str] = None) -> FileResponse:
+def _safe_file_response(primary_name: str, fallback_name: Optional[str] = None) -> HTMLResponse:
     target = BASE_DIR / primary_name
     if not target.exists() and fallback_name:
         target = BASE_DIR / fallback_name
     if not target.exists():
         raise HTTPException(status_code=404, detail=f"{primary_name} not found in {BASE_DIR}")
-    return FileResponse(target, headers=NO_CACHE)
+    content = target.read_text(encoding="utf-8")
+    public_key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY", "")
+    config = json.dumps(
+        {"url": os.getenv("SUPABASE_URL", ""), "key": public_key}
+    ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    auth_scripts = f"""
+      <style>html.patch-auth-pending body {{ visibility: hidden; }}</style>
+      <script>
+        document.documentElement.classList.add("patch-auth-pending");
+        window.PATCH_SUPABASE_CONFIG = {config};
+      </script>
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="/auth.js?v=1"></script>
+    """
+    if "</head>" not in content:
+        raise HTTPException(status_code=500, detail=f"{primary_name} is missing its closing head tag.")
+    content = content.replace("</head>", f"{auth_scripts}</head>", 1)
+    return HTMLResponse(content, headers=NO_CACHE)
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
+def serve_root():
+    return RedirectResponse("/signin.html?next=%2Fdiscover.html")
+
+
 @app.get("/landing.html")
 def serve_landing():
     return _safe_file_response("landing.html")
@@ -539,14 +625,14 @@ def serve_milestones():
     return _safe_file_response("milestones.html")
 
 
+@app.get("/pitch.html")
+def serve_pitch():
+    return _safe_file_response("pitch.html")
+
+
 @app.get("/eval.html")
 def serve_eval():
     return _safe_file_response("eval.html")
-
-
-@app.get("/milestones.html")
-def serve_feedback():
-    return _safe_file_response("milestones.html")
 
 
 @app.get("/sidebar.html")
@@ -554,70 +640,41 @@ def serve_sidebar():
     return _safe_file_response("sidebar.html")
 
 
+def _static_file_response(filename: str, media_type: str) -> FileResponse:
+    target = BASE_DIR / filename
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"{filename} not found in {BASE_DIR}")
+    return FileResponse(target, media_type=media_type, headers=NO_CACHE)
+
+
+@app.get("/auth.js")
+def serve_auth_script():
+    return _static_file_response("auth.js", "application/javascript")
+
+
 @app.get("/layout.css")
 def serve_layout_styles():
-    return _safe_file_response("layout.css")
+    return _static_file_response("layout.css", "text/css")
 
 
 @app.get("/formatting.js")
 def serve_text_formatting():
-    return _safe_file_response("formatting.js")
+    return _static_file_response("formatting.js", "application/javascript")
 
 
 @app.get("/map-picker.js")
 def serve_map_picker():
-    return _safe_file_response("map-picker.js")
+    return _static_file_response("map-picker.js", "application/javascript")
 
 
 @app.get("/landing.js")
 def serve_landing_script():
-    return _safe_file_response("landing.js")
+    return _static_file_response("landing.js", "application/javascript")
 
 
 @app.get("/features.js")
 def serve_features_script():
-    return _safe_file_response("features.js")
-
-
-# --- Auth Endpoints ---
-
-@app.post("/api/auth/signup")
-def auth_signup(payload: AuthSignupRequest):
-    store = load_store()
-    users = store.setdefault("users", [])
-    email_clean = payload.email.strip().lower()
-
-    if any(u.get("email") == email_clean for u in users):
-        raise HTTPException(status_code=400, detail="An account with this email already exists.")
-
-    salt = hashlib.sha256(os.urandom(16)).hexdigest()[:16]
-    display_name = payload.name.strip() or email_clean.split("@")[0]
-    new_user = {
-        "id": f"user-{int(datetime.now(timezone.utc).timestamp() * 1000)}",
-        "name": display_name,
-        "email": email_clean,
-        "salt": salt,
-        "password_hash": _hash_password(payload.password, salt),
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    }
-    users.append(new_user)
-    _ensure_user_achievements(store, email_clean)
-    save_store(store)
-    return {"status": "ok", "user": {"id": new_user["id"], "name": new_user["name"], "email": new_user["email"]}}
-
-
-@app.post("/api/auth/login")
-def auth_login(payload: AuthLoginRequest):
-    store = load_store()
-    users = store.get("users", [])
-    email_clean = payload.email.strip().lower()
-
-    user = next((u for u in users if u.get("email") == email_clean), None)
-    if not user or _hash_password(payload.password, user.get("salt", "")) != user.get("password_hash"):
-        raise HTTPException(status_code=401, detail="Invalid email or password.")
-
-    _ensure_user_achievements(store, email_clean)
-    return {"status": "ok", "user": {"id": user["id"], "name": user["name"], "email": user["email"]}}
+    return _static_file_response("features.js", "application/javascript")
 
 
 # --- REST API Endpoints ---
@@ -660,7 +717,6 @@ def get_state(location: Optional[str] = None):
 
 @app.post("/api/ideas/custom")
 def create_and_save_custom_idea(payload: CustomIdeaCreate):
-    """Creates a business idea from the Evaluate AI Mentor chat and bookmarks it in Saved Ideas."""
     store = load_store()
     location = payload.location.strip()
     if location not in store["locations"]:
@@ -861,10 +917,7 @@ def evaluate_idea(payload: EvaluateRequest):
     try:
         result = evaluate_idea_with_ai(payload.idea.strip(), payload.location, updated_history, store)
     except GeminiRequestError as exc:
-        raise HTTPException(
-            status_code=exc.status_code,
-            detail=str(exc),
-        ) from None
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
     updated_history.append({"role": "assistant", "content": result["reply"]})
     return {**result, "history": updated_history}
 
@@ -881,10 +934,7 @@ def ask_agent(payload: AgentRequest):
             detail="Gemini is not configured. Add GEMINI_API_KEY to the local .env file and restart the server.",
         ) from None
     except GeminiRequestError as exc:
-        raise HTTPException(
-            status_code=exc.status_code,
-            detail=str(exc),
-        ) from None
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
 
     updated_history = history + [
         {"role": "user", "content": payload.message},
@@ -936,11 +986,62 @@ def rate_item(payload: RateRequest):
     return {"item_id": payload.item_id, **current}
 
 
+# --- AI Customer Pitch Practice Endpoints ---
+
+@app.post("/api/pitch/turn")
+def pitch_roleplay_turn(payload: PitchTurnRequest):
+    store = load_store()
+    updated_history = list(payload.history)
+    if payload.message and payload.message.strip():
+        updated_history.append({"role": "user", "content": payload.message.strip()})
+
+    try:
+        result = roleplay_customer_pitch(
+            idea_title=payload.idea_title.strip(),
+            idea_summary=payload.idea_summary.strip(),
+            location=payload.location.strip(),
+            persona=payload.persona,
+            difficulty=payload.difficulty,
+            history=updated_history,
+            store=store,
+        )
+    except GeminiRequestError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
+
+    updated_history.append({"role": "assistant", "content": result["reply"]})
+    return {**result, "history": updated_history}
+
+
+@app.post("/api/pitch/grade")
+def pitch_roleplay_grade(payload: PitchGradeRequest, request: Request):
+    scorecard = grade_pitch_session(
+        idea_title=payload.idea_title.strip(),
+        location=payload.location.strip(),
+        persona=payload.persona,
+        history=payload.history,
+    )
+
+    badge_unlocked = False
+    if scorecard.get("overall_score", 0) >= 8:
+        user = request.state.auth_user
+        user_email = str(user.get("email") or user["id"]).strip().lower()
+        store = load_store()
+        items = _ensure_user_achievements(store, user_email)
+        for item in items:
+            if item["badge_key"] == "pitch_pro" and not item["unlocked"]:
+                item["unlocked"] = True
+                item["unlocked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                save_store(store)
+                badge_unlocked = True
+                break
+
+    return {"status": "ok", "scorecard": scorecard, "badge_unlocked": badge_unlocked}
+
+
 # --- High School Founder Endpoints ---
 
 @app.post("/api/launch-kit")
 def generate_launch_kit(payload: LaunchKitRequest):
-    """Generates a 'First $100' Weekend Launch Checklist, printable flyer copy, and 3-sentence neighbor pitch."""
     title = payload.title.strip()
     location = payload.location.strip()
     summary = payload.summary.strip()
@@ -1021,16 +1122,20 @@ def delete_cofounder_post(post_id: str):
 
 
 @app.get("/api/achievements")
-def get_achievements(user_email: str = "guest"):
+def get_achievements(request: Request):
+    user = request.state.auth_user
+    user_email = str(user.get("email") or user["id"]).strip().lower()
     store = load_store()
     items = _ensure_user_achievements(store, user_email)
     return {"user_email": user_email, "achievements": items}
 
 
 @app.post("/api/achievements/toggle")
-def toggle_achievement(payload: AchievementToggleRequest):
+def toggle_achievement(payload: AchievementToggleRequest, request: Request):
+    user = request.state.auth_user
+    user_email = str(user.get("email") or user["id"]).strip().lower()
     store = load_store()
-    items = _ensure_user_achievements(store, payload.user_email)
+    items = _ensure_user_achievements(store, user_email)
     for item in items:
         if item["badge_key"] == payload.badge_key:
             item["unlocked"] = payload.unlocked

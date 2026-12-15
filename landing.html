@@ -1247,15 +1247,13 @@
   <script src="/landing.js?v=3"></script>
   <script src="/map-picker.js?v=16"></script>
   <script>
-    (function () {
-      try {
-        const u = JSON.parse(localStorage.getItem("patch_user") || "null");
-        if (u && (u.name || u.email)) {
-          const btn = document.getElementById("landingSignInBtn");
-          if (btn) btn.textContent = u.name || u.email.split("@")[0];
-        }
-      } catch (e) {}
-    })();
+    window.patchAuthReady.then(({ user }) => {
+      if (!user) return;
+      const btn = document.getElementById("landingSignInBtn");
+      const link = document.getElementById("landingSignInLink");
+      if (btn) btn.textContent = user.email || user.user_metadata?.full_name || "Profile";
+      if (link) link.href = "/profile.html";
+    });
   </script>
 </body>
 </html>
