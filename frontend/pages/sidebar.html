@@ -4,11 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Patch Sidebar</title>
-  <script>
-    document.documentElement.setAttribute("data-theme", localStorage.getItem("patch_theme") || "light");
-    document.documentElement.setAttribute("data-bg", localStorage.getItem("patch_bg") || "white");
-  </script>
-  <style>
+    <style>
     * { box-sizing: border-box; }
 
     html, body {
@@ -145,7 +141,7 @@
       cursor: pointer;
     }
   </style>
-  <link rel="stylesheet" href="/layout.css?v=16" />
+  <link rel="stylesheet" href="/css/layout.css?v=22" />
 </head>
 <body>
   <aside class="sidebar-shell">
@@ -188,10 +184,6 @@
     </div>
 
     <div class="sidebar-footer">
-      <div class="footer-controls">
-        <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">Theme</button>
-        <button type="button" class="theme-btn" id="bgToggleBtn" onclick="toggleBg()">Surface</button>
-      </div>
       <a id="nav-auth" href="/signin.html" target="_top" class="nav-item" style="font-size:0.84rem; padding:8px 10px;">
         <span id="authLinkLabel">Sign In</span>
       </a>
@@ -245,27 +237,6 @@
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: "patch:locationChanged", location: nextLoc }, "*");
       }
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute("data-theme") || "light";
-      const next = current === "dark" ? "light" : "dark";
-      localStorage.setItem("patch_theme", next);
-      document.documentElement.setAttribute("data-theme", next);
-      try {
-        window.parent.document.documentElement.setAttribute("data-theme", next);
-      } catch {}
-    }
-
-    function toggleBg() {
-      const order = ["white", "warm", "glass"];
-      const current = document.documentElement.getAttribute("data-bg") || "white";
-      const next = order[(order.indexOf(current) + 1) % order.length];
-      localStorage.setItem("patch_bg", next);
-      document.documentElement.setAttribute("data-bg", next);
-      try {
-        window.parent.document.documentElement.setAttribute("data-bg", next);
-      } catch {}
     }
 
     async function updateAuthLabel() {

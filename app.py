@@ -7,6 +7,7 @@ from typing import Literal, Optional
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
@@ -23,6 +24,8 @@ from ai import (
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "patch_data.json"
+FRONTEND_DIR = BASE_DIR / "frontend"
+PAGES_DIR = FRONTEND_DIR / "pages"
 NO_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
 
 app = FastAPI(title="Patch — Real Community Problems & Local Business Ideas")
@@ -31,6 +34,10 @@ app = FastAPI(title="Patch — Real Community Problems & Local Business Ideas")
 @app.middleware("http")
 async def authenticate_api_requests(request: Request, call_next):
     if not request.url.path.startswith("/api/"):
+        return await call_next(request)
+
+    # Landing page reads public state without a login
+    if request.method == "GET" and request.url.path == "/api/state" and not request.headers.get("authorization"):
         return await call_next(request)
 
     supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
@@ -562,119 +569,72 @@ class PitchGradeRequest(BaseModel):
     history: list[dict] = Field(default_factory=list, max_length=20)
 
 
-# --- HTML Frontend Component Routes ---
+# --- Frontend (served from /frontend) ---
 
-def _safe_file_response(primary_name: str, fallback_name: Optional[str] = None) -> HTMLResponse:
-    target = BASE_DIR / primary_name
-    if not target.exists() and fallback_name:
-        target = BASE_DIR / fallback_name
+class NoCacheStatic(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers.update(NO_CACHE)
+        return response
+
+
+def _page_response(name: str) -> HTMLResponse:
+    target = PAGES_DIR / name
     if not target.exists():
-        raise HTTPException(status_code=404, detail=f"{primary_name} not found in {BASE_DIR}")
+        raise HTTPException(status_code=404, detail=f"{name} not found")
     content = target.read_text(encoding="utf-8")
     public_key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY", "")
     config = json.dumps(
         {"url": os.getenv("SUPABASE_URL", ""), "key": public_key}
     ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    auth_scripts = f"""
+    head_inject = f"""
+      <script src="/js/theme.js?v=2"></script>
       <style>html.patch-auth-pending body {{ visibility: hidden; }}</style>
       <script>
         document.documentElement.classList.add("patch-auth-pending");
         window.PATCH_SUPABASE_CONFIG = {config};
       </script>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="/auth.js?v=1"></script>
+      <script src="/js/auth.js?v=3"></script>
     """
     if "</head>" not in content:
-        raise HTTPException(status_code=500, detail=f"{primary_name} is missing its closing head tag.")
-    content = content.replace("</head>", f"{auth_scripts}</head>", 1)
+        raise HTTPException(status_code=500, detail=f"{name} is missing its closing head tag.")
+    content = content.replace("</head>", f"{head_inject}</head>", 1)
     return HTMLResponse(content, headers=NO_CACHE)
+
+
+PAGE_ROUTES = {
+    "/landing.html": "landing.html",
+    "/signin.html": "signin.html",
+    "/profile.html": "profile.html",
+    "/discover.html": "index.html",
+    "/saved.html": "saved.html",
+    "/milestones.html": "milestones.html",
+    "/eval.html": "eval.html",
+    "/sidebar.html": "sidebar.html",
+}
+
+
+def _register_page(route: str, filename: str) -> None:
+    app.add_api_route(route, lambda: _page_response(filename), methods=["GET"], include_in_schema=False)
+
+
+for _route, _file in PAGE_ROUTES.items():
+    _register_page(_route, _file)
+
+
+@app.get("/feedback.html", include_in_schema=False)
+def serve_feedback():
+    return RedirectResponse("/discover.html#problems")
 
 
 @app.get("/", include_in_schema=False)
 def serve_root():
-    return RedirectResponse("/signin.html?next=%2Fdiscover.html")
+    return RedirectResponse("/landing.html")
 
 
-@app.get("/landing.html")
-def serve_landing():
-    return _safe_file_response("landing.html")
-
-
-@app.get("/signin.html")
-def serve_signin():
-    return _safe_file_response("signin.html")
-
-
-@app.get("/profile.html")
-def serve_profile():
-    return _safe_file_response("profile.html")
-
-
-@app.get("/discover.html")
-def serve_discover():
-    return _safe_file_response("index.html")
-
-
-@app.get("/saved.html")
-def serve_saved():
-    return _safe_file_response("saved.html")
-
-
-@app.get("/milestones.html")
-def serve_milestones():
-    return _safe_file_response("milestones.html")
-
-
-@app.get("/pitch.html")
-def serve_pitch():
-    return _safe_file_response("pitch.html")
-
-
-@app.get("/eval.html")
-def serve_eval():
-    return _safe_file_response("eval.html")
-
-
-@app.get("/sidebar.html")
-def serve_sidebar():
-    return _safe_file_response("sidebar.html")
-
-
-def _static_file_response(filename: str, media_type: str) -> FileResponse:
-    target = BASE_DIR / filename
-    if not target.exists():
-        raise HTTPException(status_code=404, detail=f"{filename} not found in {BASE_DIR}")
-    return FileResponse(target, media_type=media_type, headers=NO_CACHE)
-
-
-@app.get("/auth.js")
-def serve_auth_script():
-    return _static_file_response("auth.js", "application/javascript")
-
-
-@app.get("/layout.css")
-def serve_layout_styles():
-    return _static_file_response("layout.css", "text/css")
-
-
-@app.get("/formatting.js")
-def serve_text_formatting():
-    return _static_file_response("formatting.js", "application/javascript")
-
-
-@app.get("/map-picker.js")
-def serve_map_picker():
-    return _static_file_response("map-picker.js", "application/javascript")
-
-
-@app.get("/landing.js")
-def serve_landing_script():
-    return _static_file_response("landing.js", "application/javascript")
-
-
-@app.get("/features.js")
-def serve_features_script():
-    return _static_file_response("features.js", "application/javascript")
+app.mount("/css", NoCacheStatic(directory=FRONTEND_DIR / "css"), name="css")
+app.mount("/js", NoCacheStatic(directory=FRONTEND_DIR / "js"), name="js")
 
 
 # --- REST API Endpoints ---
