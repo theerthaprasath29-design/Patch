@@ -891,7 +891,7 @@ def ask_agent(payload: AgentRequest):
     except GeminiNotConfiguredError:
         raise HTTPException(
             status_code=503,
-            detail="Gemini is not configured. Add GEMINI_API_KEY to the local .env file and restart the server.",
+            detail="No AI provider is configured. Add GROQ_API_KEY (or GEMINI_API_KEY) to the .env file and restart the server.",
         ) from None
     except GeminiRequestError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None

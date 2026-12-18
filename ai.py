@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 import time
 from typing import Any, Optional
+import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -508,14 +509,111 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
         ) from None
 
 
+# ---------------------------------------------------------------------------
+# Groq (fast chat). Model list is checked against Groq's live /models endpoint so a
+# decommissioned model never breaks the chat. Override with GROQ_MODEL.
+# ---------------------------------------------------------------------------
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+GROQ_TIMEOUT_SECONDS = float(os.getenv("GROQ_TIMEOUT_SECONDS", "20"))
+GROQ_MODEL_PREFERENCE = [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+]
+_groq_models_cache: dict[str, Any] = {"at": 0.0, "ids": None}
+
+
+def _groq_key() -> Optional[str]:
+    return os.getenv("GROQ_API_KEY") or None
+
+
+def _groq_candidate_models(api_key: str) -> list[str]:
+    forced = os.getenv("GROQ_MODEL")
+    ordered = ([forced] if forced else []) + [m for m in GROQ_MODEL_PREFERENCE if m != forced]
+    now = time.monotonic()
+    if _groq_models_cache["ids"] is None or now - _groq_models_cache["at"] > 3600:
+        try:
+            resp = httpx.get(
+                f"{GROQ_BASE_URL}/models",
+                headers={"Authorization": f"Bearer {api_key}"},
+                timeout=8.0,
+            )
+            resp.raise_for_status()
+            _groq_models_cache["ids"] = {m["id"] for m in resp.json().get("data", []) if m.get("active", True)}
+            _groq_models_cache["at"] = now
+        except Exception as exc:
+            print(f"[ai.py] Could not list Groq models ({type(exc).__name__}); using preference order.")
+            return ordered
+    live = _groq_models_cache["ids"] or set()
+    available = [m for m in ordered if m in live]
+    return available or ordered
+
+
+def _groq_chat(system_instruction: str, turns: list[dict], model_override: Optional[str] = None) -> tuple[str, str]:
+    api_key = _groq_key()
+    if not api_key:
+        raise GeminiNotConfiguredError("Groq is not configured.")
+    messages = [{"role": "system", "content": system_instruction}] + turns
+    deadline = time.monotonic() + GROQ_TIMEOUT_SECONDS * 2
+    last_error: Optional[Exception] = None
+
+    for model in _groq_candidate_models(api_key):
+        if time.monotonic() >= deadline:
+            break
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.6,
+            "max_completion_tokens": 2048,
+        }
+        if model.startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = "low"
+        for attempt in range(2):
+            try:
+                resp = httpx.post(
+                    f"{GROQ_BASE_URL}/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json=body,
+                    timeout=GROQ_TIMEOUT_SECONDS,
+                )
+                if resp.status_code == 400 and "reasoning_effort" in body:
+                    body.pop("reasoning_effort")  # model does not accept this option
+                    continue
+                if resp.status_code in {400, 404}:
+                    last_error = RuntimeError(f"Groq model {model} unavailable ({resp.status_code}).")
+                    break  # decommissioned or unknown: try the next model
+                if resp.status_code in {429, 500, 502, 503}:
+                    last_error = RuntimeError(f"Groq busy ({resp.status_code}).")
+                    if attempt == 0:
+                        time.sleep(1)
+                        continue
+                    break
+                resp.raise_for_status()
+                text = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+                if not text:
+                    last_error = RuntimeError("Empty Groq response.")
+                    break
+                return text, model
+            except httpx.TimeoutException as exc:
+                last_error = exc
+                break
+            except Exception as exc:
+                last_error = exc
+                break
+    print(f"[ai.py] Groq chat failed ({type(last_error).__name__ if last_error else 'no model'}).")
+    raise GeminiRequestError("Groq could not answer right now.", status_code=503)
+
+
 MAX_CHAT_TURNS = 6
 MAX_TURN_CHARS = 1500
 
 
 def chat_with_agent(message: str, location: str, history: list[dict], store: dict) -> dict:
     client = _get_client()
-    if not client:
-        raise GeminiNotConfiguredError("Gemini is not configured.")
+    if not client and not _groq_key():
+        raise GeminiNotConfiguredError("No AI provider is configured. Set GROQ_API_KEY or GEMINI_API_KEY.")
 
     contents: list[types.Content] = []
     for turn in history[-MAX_CHAT_TURNS:]:
@@ -536,6 +634,19 @@ def chat_with_agent(message: str, location: str, history: list[dict], store: dic
         "question. Always finish your sentences and close any Markdown formatting.\n\n"
         f"{_format_chat_context(location, store, message)}"
     )
+
+    # Fast path: Groq. Falls back to Gemini if Groq is unavailable.
+    if _groq_key():
+        groq_turns = [
+            {"role": "assistant" if t.role == "model" else "user", "content": t.parts[0].text}
+            for t in contents
+        ]
+        try:
+            reply, groq_model = _groq_chat(system_instruction, groq_turns)
+            return {"reply": reply, "engine": "Groq", "model": groq_model}
+        except GeminiRequestError:
+            if not client:
+                raise
 
     def build_config(low_thinking: bool) -> types.GenerateContentConfig:
         kwargs: dict[str, Any] = {
