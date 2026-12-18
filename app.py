@@ -595,7 +595,7 @@ def _page_response(name: str) -> HTMLResponse:
         window.PATCH_SUPABASE_CONFIG = {config};
       </script>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="/js/auth.js?v=3"></script>
+      <script src="/js/auth.js?v=4"></script>
     """
     if "</head>" not in content:
         raise HTTPException(status_code=500, detail=f"{name} is missing its closing head tag.")
@@ -609,6 +609,7 @@ PAGE_ROUTES = {
     "/profile.html": "profile.html",
     "/discover.html": "index.html",
     "/saved.html": "saved.html",
+    "/courses.html": "courses.html",
     "/milestones.html": "milestones.html",
     "/eval.html": "eval.html",
     "/sidebar.html": "sidebar.html",

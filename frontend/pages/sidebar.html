@@ -78,6 +78,42 @@
       font-weight: 600;
     }
 
+    .globe-launch-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 11px;
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .globe-launch-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .globe-launch-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .globe-launch-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .globe-launch-hint {
+      font-size: 0.7rem;
+      opacity: 0.78;
+    }
+
     .nav-list {
       display: flex;
       flex-direction: column;
@@ -161,6 +197,13 @@
           <option value="Denver, CO">Denver, CO</option>
           <option value="Seattle, WA">Seattle, WA</option>
         </select>
+        <button type="button" class="globe-launch-btn" onclick="openGlobePicker()" aria-label="Open the 3D globe location picker">
+          <span class="globe-launch-icon" aria-hidden="true">&#127758;</span>
+          <span class="globe-launch-copy">
+            <span class="globe-launch-title">Explore with 3D Globe</span>
+            <span class="globe-launch-hint">Find a place anywhere on Earth</span>
+          </span>
+        </button>
       </div>
 
       <nav class="nav-list" aria-label="Main navigation">
@@ -169,6 +212,9 @@
         </a>
         <a id="nav-eval" href="/eval.html" target="_top" class="nav-item">
           <span>Evaluate Idea</span>
+        </a>
+        <a id="nav-courses" href="/courses.html" target="_top" class="nav-item">
+          <span>Mini Courses</span>
         </a>
         <a id="nav-saved" href="/saved.html" target="_top" class="nav-item">
           <span>Saved Ideas</span>
@@ -202,6 +248,7 @@
       const map = {
         "/discover.html": "nav-discover",
         "/eval.html": "nav-eval",
+        "/courses.html": "nav-courses",
         "/saved.html": "nav-saved",
         "/milestones.html": "nav-milestones",
         "/profile.html": "nav-profile",
@@ -236,6 +283,12 @@
       localStorage.setItem("patch_selected_location", nextLoc);
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: "patch:locationChanged", location: nextLoc }, "*");
+      }
+    }
+
+    function openGlobePicker() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "patch:openGlobe" }, window.location.origin);
       }
     }
 

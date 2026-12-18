@@ -174,7 +174,7 @@
 </head>
 <body>
   <div class="app-layout">
-    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=16" allowtransparency="true" title="Patch navigation"></iframe>
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=18" allowtransparency="true" title="Patch navigation"></iframe>
     <div class="app-main">
       <main class="container">
         <div class="card">
@@ -232,17 +232,10 @@
     async function loadProfile() {
       const grid = document.getElementById("achievementsGrid");
       try {
-        const { client, user, error: authError } = await window.patchAuthReady;
-        if (authError || !client || !user) throw authError || new Error("Please sign in to view your profile.");
+        const { user, error: authError } = await window.patchAuthReady;
+        if (authError || !user) throw authError || new Error("Please sign in to view your profile.");
 
-        const { data: profile, error: profileError } = await client
-          .from("profiles")
-          .select("display_name, avatar_url")
-          .eq("id", user.id)
-          .maybeSingle();
-        if (profileError) throw profileError;
-
-        const displayName = profile?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Founder";
+        const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Founder";
         document.getElementById("profileName").textContent = displayName;
         document.getElementById("profileEmail").textContent = user.email || "Signed in with Google";
         document.getElementById("profileAvatar").textContent = displayName.slice(0, 2).toUpperCase();

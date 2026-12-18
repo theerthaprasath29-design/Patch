@@ -26,15 +26,24 @@
       return;
     }
 
-    let errorPanel = document.getElementById("patchAuthError");
-    if (!errorPanel) {
-      errorPanel = document.createElement("div");
-      errorPanel.id = "patchAuthError";
-      errorPanel.setAttribute("role", "alert");
-      errorPanel.style.cssText = "position:fixed;z-index:9999;top:12px;left:12px;right:12px;padding:14px;border:1px solid #ef4444;border-radius:10px;background:#fff;color:#991b1b;font:600 14px sans-serif";
-      document.body.appendChild(errorPanel);
+    const renderError = () => {
+      let errorPanel = document.getElementById("patchAuthError");
+      if (!errorPanel) {
+        errorPanel = document.createElement("div");
+        errorPanel.id = "patchAuthError";
+        errorPanel.setAttribute("role", "alert");
+        errorPanel.style.cssText = "position:fixed;z-index:9999;top:12px;left:12px;right:12px;padding:14px;border:1px solid #ef4444;border-radius:10px;background:#fff;color:#991b1b;font:600 14px sans-serif";
+        (document.body || document.documentElement).appendChild(errorPanel);
+      }
+      errorPanel.textContent = message;
+    };
+
+    if (!document.body) {
+      document.addEventListener("DOMContentLoaded", renderError, { once: true });
+      return;
     }
-    errorPanel.textContent = message;
+
+    renderError();
   }
 
   function redirectToSignIn() {
@@ -51,6 +60,20 @@
   }
 
   async function initialize() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const callbackError =
+      searchParams.get("error_description") ||
+      searchParams.get("error") ||
+      hashParams.get("error_description") ||
+      hashParams.get("error");
+    const hasAuthCallback = [searchParams, hashParams].some((params) =>
+      ["code", "access_token", "error", "error_description", "error_code"].some((key) => params.has(key))
+    );
+    if (window.location.pathname === signInPath && callbackError) {
+      showAuthError(`Google sign-in failed: ${callbackError}`);
+    }
+
     if (!config.url || !config.key) {
       throw new Error("Supabase is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY on the server.");
     }
@@ -102,6 +125,9 @@
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
     currentSession = data.session;
+    if (window.location.pathname === signInPath && hasAuthCallback && !currentSession && !callbackError) {
+      showAuthError("Google returned to Patch, but no sign-in session was created. Please try again.");
+    }
 
     supabaseClient.auth.onAuthStateChange((_event, session) => {
       currentSession = session;
@@ -137,7 +163,9 @@
     const params = new URLSearchParams(window.location.search);
     const next = safeNext(params.get("next") || sessionStorage.getItem("patch_auth_next"));
     sessionStorage.setItem("patch_auth_next", next);
-    const redirectTo = new URL(signInPath, window.location.origin).toString();
+    const redirectUrl = new URL(signInPath, window.location.origin);
+    redirectUrl.searchParams.set("next", next);
+    const redirectTo = redirectUrl.toString();
     const result = await auth.client.auth.signInWithOAuth({
       provider: "google",
       options: {

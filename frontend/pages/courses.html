@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patch — Mini Courses</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+    }
+
+    .page-heading p:not(.eyebrow) {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 620px;
+    }
+
+    .progress-summary {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .course-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 230px;
+      padding: 18px;
+      margin: 0;
+    }
+
+    .course-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .course-tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .course-duration {
+      color: var(--muted);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .course-card h2 {
+      margin: 14px 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .course-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .course-card .progress-track,
+    .course-detail .progress-track {
+      width: 100%;
+      height: 7px;
+      margin-top: auto;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--glass-bg-strong);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .course-progress-label {
+      margin: 7px 0 12px !important;
+      font-size: 0.75rem !important;
+    }
+
+    .course-open-btn {
+      align-self: flex-start;
+      padding: 8px 13px;
+    }
+
+    .course-detail[hidden] {
+      display: none;
+    }
+
+    .course-detail {
+      margin-top: 18px;
+    }
+
+    .course-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .course-detail-header h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .course-detail-header p {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .lesson-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .lesson-card {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 13px;
+      background: var(--glass-bg);
+    }
+
+    .lesson-number {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .lesson-card h3 {
+      margin: 2px 0 5px;
+      font-size: 0.98rem;
+    }
+
+    .lesson-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .lesson-content {
+      min-width: 0;
+    }
+
+    .reading-passage {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      background: var(--glass-bg-strong);
+    }
+
+    .passage-label {
+      margin-bottom: 5px !important;
+      color: var(--accent) !important;
+      font-size: 0.7rem !important;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .quiz-form {
+      margin-top: 12px;
+    }
+
+    .quiz-form fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .quiz-question {
+      margin: 0 0 8px;
+      font-size: 0.87rem;
+      font-weight: 700;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 7px;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      border: 1px solid var(--glass-border);
+      border-radius: 9px;
+      background: var(--glass-bg);
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .quiz-option input {
+      flex: 0 0 auto;
+      width: auto;
+      margin: 4px 0 0;
+      accent-color: var(--accent);
+    }
+
+    .quiz-submit {
+      margin-top: 9px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    .quiz-feedback {
+      min-height: 1.3em;
+      margin-top: 7px !important;
+      font-size: 0.8rem !important;
+    }
+
+    .quiz-feedback.correct {
+      color: #15803d !important;
+      font-weight: 700;
+    }
+
+    .quiz-feedback.incorrect {
+      color: var(--error) !important;
+    }
+
+    .lesson-status {
+      display: inline-block;
+      margin-top: 8px !important;
+      color: var(--muted);
+      font-size: 0.73rem !important;
+    }
+
+    .lesson-status.completed {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-weight: 700;
+    }
+
+    .progress-notice {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 680px) {
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .lesson-card { grid-template-columns: 32px minmax(0, 1fr); }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/layout.css?v=22" />
+</head>
+<body>
+  <div class="app-layout">
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=18" allowtransparency="true" title="Patch navigation"></iframe>
+    <div class="app-main">
+      <main class="container">
+        <header class="page-heading">
+          <div>
+            <p class="eyebrow">Patch Learning</p>
+            <h1>Business basics, made bite-sized</h1>
+            <p>Read short passages about starting a business, then check what you learned with quick multiple-choice questions.</p>
+          </div>
+          <div class="progress-summary" id="overallProgress" aria-live="polite">Loading your progress...</div>
+        </header>
+
+        <section class="course-grid" id="courseGrid" aria-label="Mini courses"></section>
+
+        <section class="card course-detail" id="courseDetail" aria-live="polite" hidden>
+          <div class="course-detail-header">
+            <div>
+              <p class="eyebrow" id="detailTag"></p>
+              <h2 id="detailTitle"></h2>
+              <p id="detailDescription"></p>
+            </div>
+            <button type="button" class="course-open-btn" id="closeCourseBtn">Back to all courses</button>
+          </div>
+          <div class="progress-track" role="progressbar" id="detailProgressBar" aria-label="Course progress">
+            <div class="progress-fill" id="detailProgressFill"></div>
+          </div>
+          <p class="course-progress-label" id="detailProgressLabel"></p>
+          <div class="lesson-list" id="lessonList"></div>
+        </section>
+
+        <p class="progress-notice" id="progressNotice" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const COURSES = [
+      {
+        id: "find-a-problem",
+        tag: "Start here",
+        duration: "10 min",
+        title: "Find a problem worth solving",
+        description: "Learn how to recognize a real customer need before choosing a solution.",
+        lessons: [
+          {
+            title: "Spot a repeated problem",
+            passage: "A business often begins with a problem people experience again and again. One complaint might be a bad day; the same complaint from many people can point to an unmet need. Notice what people spend time or money trying to fix, and what workarounds they use. Before inventing a solution, gather a few examples and look for a pattern.",
+            question: {
+              prompt: "Which observation is the strongest early signal of a business opportunity?",
+              options: ["One person disliked a product once", "Several people repeatedly describe the same difficulty", "A solution sounds exciting to its creator", "A competitor has a colorful website"],
+              answer: 1,
+              retryHint: "Look for repeated evidence from people who experience the problem.",
+              explanation: "Repeated difficulties suggest the need may be shared, not just a one-time frustration.",
+            },
+          },
+          {
+            title: "Ask useful customer questions",
+            passage: "Customer interviews help you understand what people actually do. Ask about a recent experience: what happened, what they tried, and what was frustrating. Open questions invite detailed answers. Avoid leading questions such as “Wouldn’t this app be great?” because people may agree to be polite even if they would never use it.",
+            question: {
+              prompt: "Which is the best question to learn about a real customer problem?",
+              options: ["Would you buy my app?", "Don't you think this service is useful?", "Tell me about the last time you dealt with this problem.", "Would you say my idea is better than others?"],
+              answer: 2,
+              retryHint: "Choose the question that asks about a real past experience without suggesting an answer.",
+              explanation: "A recent story reveals what the person did and needed, rather than asking them to guess how they might behave.",
+            },
+          },
+          {
+            title: "Choose a first customer group",
+            passage: "“Everyone” is too broad to be a helpful first customer group. A focused group might share a situation, location, or need—for example, parents looking for after-school tutoring nearby. A clear group helps you ask better questions and shape an offer that fits. You can serve more people later, after you learn what works.",
+            question: {
+              prompt: "Why is it useful to define a specific first customer group?",
+              options: ["It guarantees that every person will buy", "It helps you understand and reach people with a shared need", "It means you never need to change your idea", "It makes customer feedback unnecessary"],
+              answer: 1,
+              retryHint: "Think about what helps you focus your research and first offer.",
+              explanation: "A specific group makes it easier to learn about one shared need and find the people who have it.",
+            },
+          },
+        ],
+      },
+      {
+        id: "test-your-idea",
+        tag: "Idea testing",
+        duration: "12 min",
+        title: "Test your idea on a small scale",
+        description: "Use small, low-cost experiments to see whether people want your offer.",
+        lessons: [
+          {
+            title: "Explain the offer clearly",
+            passage: "A simple offer tells a customer who it helps, what it provides, and how to try it. For example: “I help busy neighbors keep their bins clean with a weekend wash service.” Clear language makes it easier for people to decide whether the offer fits their need. Start with one service or product rather than a long list.",
+            question: {
+              prompt: "What should a clear first offer explain?",
+              options: ["Who it helps, what it provides, and how to try it", "The founder's entire life story", "Every feature planned for the next five years", "Why customers should ignore other choices"],
+              answer: 0,
+              retryHint: "A customer should quickly understand the basics of the offer.",
+              explanation: "A clear offer communicates its audience, benefit, and next step without extra detail.",
+            },
+          },
+          {
+            title: "Run a low-cost experiment",
+            passage: "You can test interest before building a full product. Offer a small trial, show a sample, or invite a few likely customers to book a service. Set a modest budget and a short time period so the experiment is manageable. The goal is to learn whether people take a real step, not just whether they say the idea sounds nice.",
+            question: {
+              prompt: "Which is the best low-cost way to test a new service idea?",
+              options: ["Buy a large amount of equipment first", "Ask friends if the idea sounds cool", "Offer a small trial to a few likely customers", "Wait until the entire business is perfect"],
+              answer: 2,
+              retryHint: "Pick the option that lets real potential customers try a small version.",
+              explanation: "A limited trial creates useful evidence while keeping early costs and risk low.",
+            },
+          },
+          {
+            title: "Learn from customer responses",
+            passage: "A test is useful even when people do not buy. Record how many people saw the offer, how many responded, and what questions or concerns they raised. If people like the idea but hesitate at the price, that is different from not understanding the offer. Use the evidence to decide what to adjust in your next test.",
+            question: {
+              prompt: "What should you do after a small test?",
+              options: ["Ignore responses that are not positive", "Record responses and use patterns to adjust the next test", "Assume one person's opinion represents everyone", "Spend more before reviewing what happened"],
+              answer: 1,
+              retryHint: "A test should help you decide what to learn or change next.",
+              explanation: "Looking for patterns in responses helps you improve the offer based on evidence.",
+            },
+          },
+        ],
+      },
+      {
+        id: "pricing-and-money",
+        tag: "Money skills",
+        duration: "11 min",
+        title: "Set a price and understand costs",
+        description: "Understand revenue, costs, profit, and how to choose a starting price.",
+        lessons: [
+          {
+            title: "Revenue, costs, and profit",
+            passage: "Revenue is the money a business receives from sales. Costs are the money spent to provide the product or service, such as supplies, transport, or payment fees. Profit is what remains after costs are subtracted from revenue. A business can make sales and still lose money if its costs are higher than its revenue.",
+            question: {
+              prompt: "A service earns $40 and costs $15 to deliver. Before other expenses, what is the profit?",
+              options: ["$15", "$25", "$40", "$55"],
+              answer: 1,
+              retryHint: "Subtract the delivery cost from the money earned.",
+              explanation: "Profit before other expenses is $40 revenue minus $15 cost, which equals $25.",
+            },
+          },
+          {
+            title: "Think through a starting price",
+            passage: "A starting price should account for the cost of each sale and the value customers receive. Compare similar offers, estimate your materials and time, and ask potential customers what they expect. A competitor's price is useful context, but it does not tell you your own costs. You can adjust your price after testing it with real customers.",
+            question: {
+              prompt: "What is a sensible way to choose a starting price?",
+              options: ["Copy the cheapest competitor without checking costs", "Ignore what customers value", "Consider your costs, the value provided, and customer feedback", "Choose a random number and never change it"],
+              answer: 2,
+              retryHint: "A good starting price considers both what it costs to deliver and what customers value.",
+              explanation: "Costs, customer value, and feedback together provide a more useful basis than copying a price blindly.",
+            },
+          },
+          {
+            title: "Keep simple money records",
+            passage: "A basic record of each sale and expense makes it easier to see how a business is doing. Write down the date, amount, and what the transaction was for. Small costs matter too; several minor purchases can add up. Reviewing records regularly helps you notice whether sales cover costs and plan your next steps.",
+            question: {
+              prompt: "Why record small business expenses as well as sales?",
+              options: ["Small expenses never affect profit", "They help show the real cost of running the business", "Records are only useful after a business grows", "Expenses should be estimated once and forgotten"],
+              answer: 1,
+              retryHint: "Remember that profit depends on all costs, not just large purchases.",
+              explanation: "Tracking small and large expenses gives a more accurate picture of what remains after costs.",
+            },
+          },
+        ],
+      },
+      {
+        id: "first-customers",
+        tag: "Make a sale",
+        duration: "10 min",
+        title: "Find and serve your first customers",
+        description: "Share your offer respectfully and create a reliable first customer experience.",
+        lessons: [
+          {
+            title: "Make a useful pitch",
+            passage: "A short pitch helps a potential customer understand your offer. Say what you do, who it is for, and what the customer can do next. Be specific, use everyday language, and avoid promises you cannot guarantee. A clear invitation gives people enough information to decide whether they want to learn more.",
+            question: {
+              prompt: "Which pitch is most useful to a potential customer?",
+              options: ["A clear description of the service and how to try it", "A list of vague promises about being the best", "A long explanation full of unfamiliar terms", "A message that hides the price and next step"],
+              answer: 0,
+              retryHint: "Choose the pitch that makes the offer and next step easy to understand.",
+              explanation: "A clear, specific pitch lets customers quickly decide whether the offer is relevant to them.",
+            },
+          },
+          {
+            title: "Reach customers respectfully",
+            passage: "Start by sharing your offer where it is relevant: a community board, a local event, or a personal introduction. Follow the rules of each space, be honest about what you can provide, and accept a “no” without pressure. Trust grows when people feel respected, even if they are not ready to become customers.",
+            question: {
+              prompt: "What is a respectful way to promote a local business?",
+              options: ["Post the same message repeatedly in every group", "Pressure people who say they are not interested", "Share a relevant offer in an appropriate place and accept people's choice", "Promise results you cannot control"],
+              answer: 2,
+              retryHint: "Think about relevance, honesty, and respecting people's decisions.",
+              explanation: "Relevant, honest outreach builds trust and follows the norms of the community.",
+            },
+          },
+          {
+            title: "Deliver reliably and follow up",
+            passage: "A first sale is the beginning of the customer experience. Confirm what is included, agree on timing and price, and do what you promised. Afterward, thank the customer and ask one question about how the experience went. Their feedback can help you improve, and a good experience may lead to a referral.",
+            question: {
+              prompt: "What is a helpful follow-up after completing a first sale?",
+              options: ["Ask how the experience went and what could be improved", "Avoid contacting the customer again", "Assume silence means everything was perfect", "Change the agreed price after delivery"],
+              answer: 0,
+              retryHint: "Choose the action that helps you learn and continue a trustworthy relationship.",
+              explanation: "A simple follow-up gathers feedback and shows that you care about delivering well.",
+            },
+          },
+        ],
+      },
+    ];
+
+    const PROGRESS_PREFIX = "patch_course_lesson_done_";
+    const completedLessons = new Set();
+    let activeCourseId = null;
+    let progressStorageAvailable = true;
+
+    function lessonKey(courseId, lessonIndex) {
+      return `${PROGRESS_PREFIX}${courseId}_${lessonIndex}`;
+    }
+
+    function showProgressNotice(message) {
+      document.getElementById("progressNotice").textContent = message;
+    }
+
+    function loadProgress() {
+      try {
+        COURSES.forEach((course) => {
+          course.lessons.forEach((_, index) => {
+            if (localStorage.getItem(lessonKey(course.id, index)) === "done") {
+              completedLessons.add(lessonKey(course.id, index));
+            }
+          });
+        });
+      } catch (error) {
+        progressStorageAvailable = false;
+        showProgressNotice(`Course progress could not be loaded or saved in this browser: ${error.message}`);
+      }
+    }
+
+    function courseCompletion(course) {
+      return course.lessons.filter((_, index) => completedLessons.has(lessonKey(course.id, index))).length;
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById("courseGrid");
+      grid.innerHTML = COURSES.map((course) => {
+        const done = courseCompletion(course);
+        const percent = Math.round((done / course.lessons.length) * 100);
+        return `
+          <article class="card course-card">
+            <div class="course-card-top">
+              <span class="course-tag">${course.tag}</span>
+              <span class="course-duration">${course.duration} · ${course.lessons.length} lessons</span>
+            </div>
+            <h2>${course.title}</h2>
+            <p>${course.description}</p>
+            <div class="progress-track" role="progressbar" aria-label="${course.title} progress" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" style="width:${percent}%"></div>
+            </div>
+            <p class="course-progress-label">${done} of ${course.lessons.length} lessons complete</p>
+            <button type="button" class="course-open-btn" data-open-course="${course.id}">${done ? "Continue course" : "Start course"} &rarr;</button>
+          </article>`;
+      }).join("");
+
+      const done = completedLessons.size;
+      const total = COURSES.reduce((sum, course) => sum + course.lessons.length, 0);
+      document.getElementById("overallProgress").textContent = `${done} of ${total} lessons completed`;
+    }
+
+    function updateActiveCourseProgress(course) {
+      const done = courseCompletion(course);
+      const percent = Math.round((done / course.lessons.length) * 100);
+      document.getElementById("detailProgressFill").style.width = `${percent}%`;
+      document.getElementById("detailProgressBar").setAttribute("aria-valuenow", String(percent));
+      document.getElementById("detailProgressLabel").textContent = `${done} of ${course.lessons.length} lessons complete`;
+    }
+
+    function renderActiveCourse() {
+      const panel = document.getElementById("courseDetail");
+      const course = COURSES.find((item) => item.id === activeCourseId);
+      if (!course) {
+        panel.hidden = true;
+        return;
+      }
+
+      panel.hidden = false;
+      document.getElementById("detailTag").textContent = `${course.tag} · ${course.duration}`;
+      document.getElementById("detailTitle").textContent = course.title;
+      document.getElementById("detailDescription").textContent = course.description;
+
+      updateActiveCourseProgress(course);
+      document.getElementById("lessonList").innerHTML = course.lessons.map((lesson, index) => {
+        const complete = completedLessons.has(lessonKey(course.id, index));
+        return `
+          <article class="lesson-card">
+            <span class="lesson-number" aria-hidden="true">${index + 1}</span>
+            <div class="lesson-content">
+              <h3>${lesson.title}</h3>
+              <div class="reading-passage">
+                <p class="passage-label">Read this passage</p>
+                <p>${lesson.passage}</p>
+              </div>
+              <form class="quiz-form" data-course-id="${course.id}" data-lesson-index="${index}">
+                <fieldset>
+                  <legend class="quiz-question">${lesson.question.prompt}</legend>
+                  <div class="quiz-options">
+                    ${lesson.question.options.map((option, optionIndex) => `
+                      <label class="quiz-option">
+                        <input type="radio" name="answer" value="${optionIndex}" />
+                        <span>${option}</span>
+                      </label>`).join("")}
+                  </div>
+                </fieldset>
+                <button type="submit" class="quiz-submit">Check answer</button>
+                <p class="quiz-feedback" role="status" aria-live="polite"></p>
+              </form>
+              <p class="lesson-status ${complete ? "completed" : ""}">${complete ? "Quiz passed" : "Answer correctly to complete this lesson"}</p>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function setLessonComplete(course, index) {
+      const key = lessonKey(course.id, index);
+      if (completedLessons.has(key)) return;
+      if (progressStorageAvailable) {
+        try {
+          localStorage.setItem(key, "done");
+        } catch (error) {
+          progressStorageAvailable = false;
+          showProgressNotice(`Course progress could not be saved in this browser: ${error.message}`);
+        }
+      }
+
+      completedLessons.add(key);
+      renderCourses();
+      updateActiveCourseProgress(course);
+    }
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      if (button.dataset.openCourse) {
+        activeCourseId = button.dataset.openCourse;
+        renderActiveCourse();
+        document.getElementById("courseDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (button.id === "closeCourseBtn") {
+        activeCourseId = null;
+        renderActiveCourse();
+      }
+    });
+
+    document.addEventListener("submit", (event) => {
+      const form = event.target.closest(".quiz-form");
+      if (!form) return;
+      event.preventDefault();
+
+      const course = COURSES.find((item) => item.id === form.dataset.courseId);
+      const lessonIndex = Number(form.dataset.lessonIndex);
+      const lesson = course?.lessons[lessonIndex];
+      const feedback = form.querySelector(".quiz-feedback");
+      const selectedAnswer = form.querySelector('input[name="answer"]:checked');
+      if (!course || !lesson || !feedback) return;
+
+      if (!selectedAnswer) {
+        feedback.className = "quiz-feedback incorrect";
+        feedback.textContent = "Choose an answer before checking.";
+        return;
+      }
+
+      if (Number(selectedAnswer.value) === lesson.question.answer) {
+        feedback.className = "quiz-feedback correct";
+        feedback.textContent = `Correct! ${lesson.question.explanation}`;
+        const status = form.closest(".lesson-card").querySelector(".lesson-status");
+        status.textContent = "Quiz passed";
+        status.classList.add("completed");
+        setLessonComplete(course, lessonIndex);
+      } else {
+        feedback.className = "quiz-feedback incorrect";
+        feedback.textContent = `Not quite. ${lesson.question.retryHint}`;
+      }
+    });
+    loadProgress();
+    renderCourses();
+  </script>
+  <script src="/js/map-picker.js?v=16"></script>
+</body>
+</html>

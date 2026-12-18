@@ -8,6 +8,70 @@
   ],
   "problems": [
     {
+      "id": "prob-18",
+      "location": "Austin, TX",
+      "title": "Small Austin Weekend Markets and Pop-Ups Struggle with Setup and Local Awareness",
+      "description": "Local craft vendors, weekend pop-up shops, and neighborhood market organizers struggle to find extra hands for early morning canopy setups and flyer distribution on surrounding streets. Nearby residents frequently miss out on local events happening just blocks away.",
+      "category": "Local & Personal Services",
+      "votes": 17,
+      "source": "r/Austin Community Events Board \u2022 Gemini Local Synthesis (gemini-3.5-flash)",
+      "source_url": "",
+      "is_static_seed": false,
+      "software_solvable": true,
+      "software_angle": "A weekend event setup assist and neighborhood flyer distribution service for local market vendors and event organizers.",
+      "tech_stack": "Printed posters + Instagram page + flyer delivery + text message booking",
+      "software_fit_score": 8,
+      "replies": []
+    },
+    {
+      "id": "prob-17",
+      "location": "Austin, TX",
+      "title": "Dog Hair and Dirt Accumulating in Family Cars After Outdoor Weekend Trips",
+      "description": "Austin pet owners and parents returning from Barton Springs or weekend hikes end up with muddy seats and pet hair throughout their cars. Busy residents lack the time to drive to commercial auto detailers and wait in long lines.",
+      "category": "Local & Personal Services",
+      "votes": 20,
+      "source": "Local Austin Neighborhood Forum \u2022 Gemini Local Synthesis (gemini-3.5-flash)",
+      "source_url": "",
+      "is_static_seed": false,
+      "software_solvable": true,
+      "software_angle": "A driveway mobile auto vacuuming, interior cleaning, and pet-hair removal service brought directly to clients' homes on weekends.",
+      "tech_stack": "Shop vacuum + microfiber cloths + interior cleaning spray + door hangers",
+      "software_fit_score": 9,
+      "replies": []
+    },
+    {
+      "id": "prob-16",
+      "location": "Austin, TX",
+      "title": "Commuters and Families Stuck with Flat Tires and Squeaky Bike Chains near Greenbelts",
+      "description": "Families riding along the Hike-and-Bike Trail and neighborhood greenbelts often deal with squeaky chains, flat tires, and loose brakes with no nearby repair shops open on weekend mornings. Parents want quick, on-the-spot tune-ups right near trail entrances.",
+      "category": "Local & Personal Services",
+      "votes": 23,
+      "source": "r/Austin Biking Community Thread \u2022 Gemini Local Synthesis (gemini-3.5-flash)",
+      "source_url": "",
+      "is_static_seed": false,
+      "software_solvable": true,
+      "software_angle": "A weekend mobile bike tune-up and tire fix booth stationed near popular trail entrances like Lady Bird Lake or Veloway.",
+      "tech_stack": "Bike repair multi-tool + floor pump + patch kits + mobile payment app",
+      "software_fit_score": 9,
+      "replies": []
+    },
+    {
+      "id": "prob-15",
+      "location": "Austin, TX",
+      "title": "Kids Outgrowing Expensive Sports Gear Every Season in Youth Leagues",
+      "description": "Austin parents are spending hundreds of dollars on new soccer cleats, baseball bats, and pads that kids outgrow within six months. Local youth league parents want an easy neighborhood gear swap and clean-up service before the new season starts.",
+      "category": "Sports & Entertainment",
+      "votes": 26,
+      "source": "r/Austin Youth Sports Discussion \u2022 Gemini Local Synthesis (gemini-3.5-flash)",
+      "source_url": "",
+      "is_static_seed": false,
+      "software_solvable": true,
+      "software_angle": "A weekend pop-up gear consignment service that cleans, inspects, and sells gently used youth sports equipment at neighborhood parks during Saturday game days.",
+      "tech_stack": "Folding table + plastic storage bins + Venmo QR sign + printed flyers",
+      "software_fit_score": 9,
+      "replies": []
+    },
+    {
       "id": "prob-14",
       "location": "Chester Springs, West Pikeland Township",
       "title": "On-Site Kids Activity Corners for Chester Springs Neighborhood Events",
@@ -233,6 +297,74 @@
     }
   ],
   "ideas": [
+    {
+      "id": "idea-17",
+      "location": "Austin, TX",
+      "category": "Local & Personal Services",
+      "title": "Weekend Event Crew",
+      "summary": "Offer local market vendors assistance with early morning canopy tent setups, pack-downs, and neighborhood poster distribution for upcoming pop-ups. Charge market vendors a flat hourly fee for hands-on logistics support.",
+      "estimated_cost": "$15-$30 (flyers + clipboard + tape)",
+      "target_student_fit": "High school founder (Printed posters + Instagram page + flyer delivery + text message booking)",
+      "solves_problem": "Small Austin Weekend Markets and Pop-Ups Struggle with Setup and Local Awareness",
+      "is_static_seed": false,
+      "sources": [
+        "r/Austin Community Events Board",
+        "Gemini (gemini-3.5-flash)"
+      ],
+      "helpful_count": 1,
+      "not_helpful_count": 0
+    },
+    {
+      "id": "idea-16",
+      "location": "Austin, TX",
+      "category": "Local & Personal Services",
+      "title": "Neighborhood Express Detailing",
+      "summary": "Distribute door hangers offering weekend interior car cleanouts and pet-hair removal right in the owner's driveway. Book appointments via text message and complete two to three cars per weekend morning.",
+      "estimated_cost": "$50-$80 (handheld vacuum + detailing spray + towels)",
+      "target_student_fit": "High school founder (Shop vacuum + microfiber cloths + interior cleaning spray + door hangers)",
+      "solves_problem": "Dog Hair and Dirt Accumulating in Family Cars After Outdoor Weekend Trips",
+      "is_static_seed": false,
+      "sources": [
+        "Local Austin Neighborhood Forum",
+        "Gemini (gemini-3.5-flash)"
+      ],
+      "helpful_count": 1,
+      "not_helpful_count": 0
+    },
+    {
+      "id": "idea-15",
+      "location": "Austin, TX",
+      "category": "Local & Personal Services",
+      "title": "Trailside Quick Fix",
+      "summary": "Set up a portable repair station with a bike pump and patch kits near high-traffic bike paths on Saturday mornings. Offer basic tire inflations, chain lubes, and quick brake adjustments for reasonable fixed rates.",
+      "estimated_cost": "$40-$60 (basic tool kit + tire patch supplies)",
+      "target_student_fit": "High school founder (Bike repair multi-tool + floor pump + patch kits + mobile payment app)",
+      "solves_problem": "Commuters and Families Stuck with Flat Tires and Squeaky Bike Chains near Greenbelts",
+      "is_static_seed": false,
+      "sources": [
+        "r/Austin Biking Community Thread",
+        "Gemini (gemini-3.5-flash)"
+      ],
+      "helpful_count": 1,
+      "not_helpful_count": 0
+    },
+    {
+      "id": "idea-14",
+      "location": "Austin, TX",
+      "category": "Sports & Entertainment",
+      "title": "League Swap & Save",
+      "summary": "Collect donated or consignment youth sports equipment from parents after weekday practices. Set up a pop-up booth at local sports fields during Saturday morning games to sell gear at steep discounts.",
+      "estimated_cost": "$25-$40 (flyers + folding table setup)",
+      "target_student_fit": "High school founder (Folding table + plastic storage bins + Venmo QR sign + printed flyers)",
+      "solves_problem": "Kids Outgrowing Expensive Sports Gear Every Season in Youth Leagues",
+      "is_static_seed": false,
+      "sources": [
+        "r/Austin Youth Sports Discussion",
+        "Gemini (gemini-3.5-flash)"
+      ],
+      "helpful_count": 1,
+      "not_helpful_count": 0
+    },
     {
       "id": "idea-13",
       "location": "Chester Springs, West Pikeland Township",
@@ -655,6 +787,69 @@
     {
       "id": "ach-verified@example.com-pitch_pro",
       "user_email": "verified@example.com",
+      "badge_key": "pitch_pro",
+      "title": "Pitch Pro",
+      "description": "Scored 8/10 or higher in an AI Customer Pitch Practice session.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-first_saved",
+      "user_email": "vrprasath@gmail.com",
+      "badge_key": "first_saved",
+      "title": "Idea Scout",
+      "description": "Bookmarked your first local business idea on Patch.",
+      "unlocked": true,
+      "unlocked_at": "2026-12-10"
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-talked_5",
+      "user_email": "vrprasath@gmail.com",
+      "badge_key": "talked_5",
+      "title": "Neighborhood Listener",
+      "description": "Talked to 5 neighbors about a problem they want solved.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-printed_flyers",
+      "user_email": "vrprasath@gmail.com",
+      "badge_key": "printed_flyers",
+      "title": "Street Team Ready",
+      "description": "Generated and printed your first weekend neighborhood flyers.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-first_20",
+      "user_email": "vrprasath@gmail.com",
+      "badge_key": "first_20",
+      "title": "First $20 Earned",
+      "description": "Completed your first paid customer job in your neighborhood.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-first_100",
+      "user_email": "vrprasath@gmail.com",
+      "badge_key": "first_100",
+      "title": "First $100 Club",
+      "description": "Hit $100 in real customer revenue from your local venture.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-teamed_up",
+      "user_email": "vrprasath@gmail.com",
+      "badge_key": "teamed_up",
+      "title": "Co-Founder Match",
+      "description": "Posted or teamed up with a student co-founder on Patch.",
+      "unlocked": false,
+      "unlocked_at": null
+    },
+    {
+      "id": "ach-vrprasath@gmail.com-pitch_pro",
+      "user_email": "vrprasath@gmail.com",
       "badge_key": "pitch_pro",
       "title": "Pitch Pro",
       "description": "Scored 8/10 or higher in an AI Customer Pitch Practice session.",
