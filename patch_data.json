@@ -855,6 +855,15 @@
       "description": "Scored 8/10 or higher in an AI Customer Pitch Practice session.",
       "unlocked": false,
       "unlocked_at": null
+    },
+    {
+      "id": "ach-theerthaprasath29@gmail.com-pitch_pro",
+      "user_email": "theerthaprasath29@gmail.com",
+      "badge_key": "pitch_pro",
+      "title": "Pitch Pro",
+      "description": "Scored 8/10 or higher in an AI Customer Pitch Practice session.",
+      "unlocked": false,
+      "unlocked_at": null
     }
   ]
 }

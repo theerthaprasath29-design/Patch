@@ -242,7 +242,7 @@
 </head>
 <body>
   <div class="app-layout">
-    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=18" allowtransparency="true" title="Patch navigation"></iframe>
+    <iframe id="sidebarFrame" class="side-panel-frame" src="/sidebar.html?v=15" allowtransparency="true" title="Patch navigation"></iframe>
     <div class="app-main">
       <main class="container">
         <div class="chat-card">
@@ -327,17 +327,8 @@
       ratings: {},
     };
     let chatHistory = [];
-    let chatSaveQueue = Promise.resolve();
     let isSending = false;
     let lastEnteredIdeaText = "";
-
-    function chatHistorySetupMessage(error) {
-      const message = String(error?.message || "");
-      if (error?.code === "PGRST205" && message.includes("chat_sessions")) {
-        return "Chat history needs setup in Supabase. Run supabase/migrations/20261218000000_create_chat_sessions.sql in the SQL Editor for this project, then refresh.";
-      }
-      return message || "Unknown error.";
-    }
 
     async function loadChatSession() {
       const { client, user, error } = await window.patchAuthReady;
@@ -358,29 +349,19 @@
         : [];
     }
 
-    async function saveChatSession(messages = chatHistory) {
+    async function saveChatSession() {
       const { client, user, error } = await window.patchAuthReady;
       if (error || !client || !user) throw error || new Error("Please sign in to save chat history.");
 
       const { error: saveError } = await client.from("chat_sessions").upsert(
         {
           user_id: user.id,
-          messages,
+          messages: chatHistory,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id" }
       );
       if (saveError) throw saveError;
-    }
-
-    function queueChatSessionSave() {
-      const messages = chatHistory.map(({ role, content }) => ({ role, content }));
-      chatSaveQueue = chatSaveQueue
-        .then(() => saveChatSession(messages))
-        .catch((error) => {
-          document.getElementById("engineStatus").textContent =
-            `Chat history was not saved: ${chatHistorySetupMessage(error)}`;
-        });
     }
 
     function syncSidebar() {
@@ -559,8 +540,14 @@
       chatHistory.push({ role: "user", content: text });
       renderChat(true);
 
+      try {
+        await saveChatSession();
+      } catch (error) {
+        document.getElementById("engineStatus").textContent = `Chat history was not saved: ${error.message}`;
+      }
+
       const requestController = new AbortController();
-      const requestTimeout = window.setTimeout(() => requestController.abort(), 45000);
+      const requestTimeout = window.setTimeout(() => requestController.abort(), 90000);
       try {
         const res = await fetch("/api/agent", {
           method: "POST",
@@ -596,18 +583,26 @@
         window.clearTimeout(requestTimeout);
         isSending = false;
         sendBtn.disabled = false;
+        try {
+          await saveChatSession();
+        } catch (error) {
+          document.getElementById("engineStatus").textContent = `Chat history was not saved: ${error.message}`;
+        }
         renderChat(false);
         input.focus();
-        queueChatSessionSave();
       }
     }
 
-    function clearChat() {
+    async function clearChat() {
       chatHistory = [];
       lastEnteredIdeaText = "";
       document.getElementById("chatInput").value = "";
       renderChat(false);
-      queueChatSessionSave();
+      try {
+        await saveChatSession();
+      } catch (error) {
+        document.getElementById("engineStatus").textContent = `Could not clear saved chat history: ${error.message}`;
+      }
     }
 
     async function rateEvaluation(helpful) {
@@ -658,13 +653,7 @@
       const shouldAutorun = params.get("autorun") === "1";
 
       await loadState(passedLocation || null);
-      try {
-        await loadChatSession();
-      } catch (error) {
-        chatHistory = [];
-        document.getElementById("engineStatus").textContent =
-          `Chat history could not be loaded: ${chatHistorySetupMessage(error)}`;
-      }
+      await loadChatSession();
       renderChat(false);
 
       if (passedIdea) {
@@ -688,7 +677,7 @@
     }
 
     initPage().catch((error) => {
-      document.getElementById("engineStatus").textContent = `Could not load chat: ${chatHistorySetupMessage(error)}`;
+      document.getElementById("engineStatus").textContent = `Could not load chat: ${error.message}`;
     });
   </script>
   <script src="/js/map-picker.js?v=15"></script>

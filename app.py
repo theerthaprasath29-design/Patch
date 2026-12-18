@@ -500,13 +500,13 @@ class EvaluateRequest(BaseModel):
 
 class AgentTurn(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(..., min_length=1, max_length=6000)
+    content: str = Field(..., min_length=1, max_length=40000)
 
 
 class AgentRequest(BaseModel):
     location: str = Field(..., min_length=2, max_length=80)
     message: str = Field(..., min_length=1, max_length=2000)
-    history: list[AgentTurn] = Field(default_factory=list, max_length=12)
+    history: list[AgentTurn] = Field(default_factory=list, max_length=30)
 
 
 class SaveIdeaRequest(BaseModel):
@@ -595,7 +595,7 @@ def _page_response(name: str) -> HTMLResponse:
         window.PATCH_SUPABASE_CONFIG = {config};
       </script>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="/js/auth.js?v=4"></script>
+      <script src="/js/auth.js?v=3"></script>
     """
     if "</head>" not in content:
         raise HTTPException(status_code=500, detail=f"{name} is missing its closing head tag.")
@@ -609,7 +609,6 @@ PAGE_ROUTES = {
     "/profile.html": "profile.html",
     "/discover.html": "index.html",
     "/saved.html": "saved.html",
-    "/courses.html": "courses.html",
     "/milestones.html": "milestones.html",
     "/eval.html": "eval.html",
     "/sidebar.html": "sidebar.html",

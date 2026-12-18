@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 import time
 from typing import Any, Optional
@@ -10,6 +11,10 @@ from pydantic import BaseModel, Field
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+# Per-call HTTP timeout so a stuck Gemini call fails fast instead of hanging the chat.
+GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30")) * 1000
+# Hard cap on total time spent across retries/fallbacks for one request.
+GEMINI_TOTAL_BUDGET_SECONDS = float(os.getenv("GEMINI_TOTAL_BUDGET_SECONDS", "55"))
 
 
 class GeminiRequestError(RuntimeError):
@@ -30,26 +35,36 @@ def _generate_content_with_retry(client: genai.Client, **request: Any) -> tuple[
     if primary_model != fallback_model:
         models.append(fallback_model)
 
+    deadline = time.monotonic() + GEMINI_TOTAL_BUDGET_SECONDS
     last_error = None
     for model in models:
         request["model"] = model
         for attempt in range(2):
+            if time.monotonic() >= deadline:
+                break
             try:
                 return client.models.generate_content(**request), model
             except Exception as exc:
                 last_error = exc
-                if getattr(exc, "code", None) not in transient_statuses:
+                status = getattr(exc, "code", None)
+                timed_out = "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower()
+                if status not in transient_statuses and not timed_out:
                     raise
+                # A timeout means the model is overloaded: move to the fallback instead of waiting again.
+                if timed_out:
+                    break
                 if attempt == 0:
                     time.sleep(1)
 
     if last_error:
         raise last_error
-    raise GeminiRequestError("Gemini did not return a response.")
+    raise GeminiRequestError("Gemini did not return a response in time.", status_code=504)
 
 
 def _safe_gemini_error_message(exc: Exception) -> str:
     status = getattr(exc, "code", None)
+    if "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower():
+        return "Gemini took too long to answer. Please try a shorter question or try again."
     if status in {429, 500, 502, 503, 504}:
         return "Gemini is temporarily busy. Please try again in a moment."
     if status in {400, 401, 403}:
@@ -139,7 +154,10 @@ def _get_client() -> Optional[genai.Client]:
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
     if not api_key:
         return None
-    return genai.Client(api_key=api_key)
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+    )
 
 
 def _extract_grounding_links(response: Any) -> list[dict]:
@@ -357,6 +375,39 @@ def _format_local_context(location: str, store: dict) -> str:
     )
 
 
+def _clip(text: Any, limit: int) -> str:
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _format_chat_context(location: str, store: dict, message: str, max_items: int = 6) -> str:
+    """Compact local context for chat: only the most relevant problems and ideas, with clipped text."""
+    words = {w for w in re.findall(r"[a-z]{4,}", (message or "").lower())}
+
+    def relevance(item: dict) -> tuple[int, int]:
+        blob = " ".join(str(item.get(k, "")) for k in ("title", "description", "summary", "category")).lower()
+        hits = sum(1 for w in words if w in blob)
+        return hits, int(item.get("votes", 0) or item.get("helpful_count", 0) or 0)
+
+    def pick(key: str) -> list[dict]:
+        items = [i for i in store.get(key, []) if str(i.get("location", "")).lower() == location.lower()]
+        return sorted(items, key=relevance, reverse=True)[:max_items]
+
+    problems_text = "\n".join(
+        f"- [{p.get('category', 'General')}] {_clip(p.get('title'), 90)}: {_clip(p.get('description'), 160)}"
+        for p in pick("problems")
+    ) or "None recorded yet."
+    ideas_text = "\n".join(
+        f"- [{i.get('category', 'General')}] {_clip(i.get('title'), 90)} (Cost: {_clip(i.get('estimated_cost'), 40)})"
+        for i in pick("ideas")
+    ) or "None recorded yet."
+    return (
+        f"TARGET COMMUNITY: {location}\n"
+        f"TOP LOCAL COMMUNITY PROBLEMS:\n{problems_text}\n\n"
+        f"TOP EXISTING LOCAL BUSINESS IDEAS:\n{ideas_text}"
+    )
+
+
 def _fallback_idea_evaluation(idea_text: str, location: str, history: list[dict], store: dict) -> dict:
     loc_problems = [p for p in store.get("problems", []) if p.get("location", "").lower() == location.lower()]
     top_problem_titles = [p["title"] for p in loc_problems[:2]]
@@ -457,56 +508,74 @@ def evaluate_idea_with_ai(idea_text: str, location: str, history: list[dict], st
         ) from None
 
 
+MAX_CHAT_TURNS = 6
+MAX_TURN_CHARS = 1500
+
+
 def chat_with_agent(message: str, location: str, history: list[dict], store: dict) -> dict:
     client = _get_client()
     if not client:
         raise GeminiNotConfiguredError("Gemini is not configured.")
 
     contents: list[types.Content] = []
-    for turn in history:
+    for turn in history[-MAX_CHAT_TURNS:]:
         role = "model" if turn.get("role") == "assistant" else "user"
-        text = turn.get("content", "").strip()
+        text = _clip(turn.get("content", ""), MAX_TURN_CHARS)
         if text:
             contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
+    # Gemini requires the conversation to start with a user turn.
+    while contents and contents[0].role != "user":
+        contents.pop(0)
     contents.append(types.Content(role="user", parts=[types.Part.from_text(text=message.strip())]))
 
     system_instruction = (
         "You are Patch Agent, a helpful entrepreneurship mentor for high school students. Help students turn "
         "real neighborhood problems into practical, low-cost local businesses or simple tools they can run after school "
         "or on weekends. Use plain English without business jargon, use Markdown for readable formatting, and never invent "
-        "fake local facts. Keep responses concise and proportional to the question. Always finish your sentences and close "
-        "any Markdown formatting.\n\n"
-        f"{_format_local_context(location, store)}"
+        "fake local facts. Keep responses concise (under about 350 words unless asked for more) and proportional to the "
+        "question. Always finish your sentences and close any Markdown formatting.\n\n"
+        f"{_format_chat_context(location, store, message)}"
     )
 
+    def build_config(low_thinking: bool) -> types.GenerateContentConfig:
+        kwargs: dict[str, Any] = {
+            "system_instruction": system_instruction,
+            "temperature": 0.6,
+            "max_output_tokens": 4096,
+        }
+        if low_thinking:
+            kwargs["thinking_config"] = types.ThinkingConfig(thinking_level="low")
+        return types.GenerateContentConfig(**kwargs)
+
     try:
-        response, model_used = _generate_content_with_retry(
-            client,
-            model=DEFAULT_MODEL,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=0.6,
-                max_output_tokens=2048,
-            ),
-        )
+        try:
+            response, model_used = _generate_content_with_retry(
+                client, model=DEFAULT_MODEL, contents=contents, config=build_config(True)
+            )
+        except Exception as exc:
+            # Some models reject the thinking setting: retry once without it.
+            if getattr(exc, "code", None) == 400 and "thinking" in str(exc).lower():
+                response, model_used = _generate_content_with_retry(
+                    client, model=DEFAULT_MODEL, contents=contents, config=build_config(False)
+                )
+            else:
+                raise
         reply_text = (response.text or "").strip()
         if not reply_text:
             raise ValueError("Empty Gemini response")
         if _response_hit_output_limit(response):
-            raise GeminiRequestError(
-                "Gemini's response was too long to finish. Please ask a shorter question and try again.",
-                status_code=502,
-            )
+            # Return the partial answer instead of failing the whole chat turn.
+            reply_text += "\n\n*(Answer was cut short. Ask me to continue.)*"
     except GeminiRequestError:
         raise
     except Exception as exc:
         status = getattr(exc, "code", "unknown")
         print(f"[ai.py] Gemini Agent failed ({type(exc).__name__}, status={status}).")
+        timed_out = "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower()
         transient = getattr(exc, "code", None) in {429, 500, 502, 503, 504}
         raise GeminiRequestError(
             _safe_gemini_error_message(exc),
-            status_code=503 if transient else 502,
+            status_code=504 if timed_out else (503 if transient else 502),
         ) from None
 
     return {"reply": reply_text, "engine": "Gemini", "model": model_used}
