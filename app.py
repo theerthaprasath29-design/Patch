@@ -609,6 +609,7 @@ PAGE_ROUTES = {
     "/profile.html": "profile.html",
     "/discover.html": "index.html",
     "/saved.html": "saved.html",
+    "/courses.html": "courses.html",
     "/milestones.html": "milestones.html",
     "/eval.html": "eval.html",
     "/sidebar.html": "sidebar.html",
